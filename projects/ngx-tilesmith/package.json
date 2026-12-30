@@ -4,6 +4,11 @@
   "description": "A reusable Angular UI component library",
   "author": "Marinos33",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Marinos33/ngx-tilesmith.git",
+    "directory": "projects/ngx-tilesmith"
+  },
   "keywords": [
     "angular",
     "components",
