@@ -2,6 +2,11 @@
 
 A comprehensive Angular component library built with modern design principles, accessibility, and developer experience in mind.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.webp" />
+  <img src="docs/images/home-light.webp" alt="Home page of the demo: the band of tiles, the sidebar and an order form next to its grid" />
+</picture>
+
 ## Features
 
 - 🎨 **Modern Design**: A geometric look of its own, without Angular Material, themed with a few CSS variables
@@ -37,6 +42,10 @@ Colours, corners and fonts are CSS variables. Set the ones you want on `:root`, 
 `projects/demo/src/styles/tilesmith-theme.css` lists the shared variables with their default values. Dialogs, menus, tooltips and toasts are rendered at the end of `<body>`: they only see what is set on `:root` or `body`.
 
 Dark mode follows `color-scheme: dark`, or the class `dark-theme` on `<html>`, which the header's theme switch toggles.
+
+The library comes with ready-made themes, `TILESMITH_THEMES`, each with a light and a dark version. `<ngx-tilesmith-theme-switcher />` lets the user pick one:
+
+![The same page in four looks: Ocean light, Forest dark, Sunset light and Ocean dark](docs/images/themes.webp)
 
 In an Angular Material application, point the variables at its tokens to blend in:
 
@@ -104,6 +113,20 @@ A powerful data grid component with sorting, filtering, pagination, and customiz
 >
 </ngx-tilesmith-grid>
 ```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/grid-dark.webp" />
+  <img src="docs/images/grid-light.webp" alt="A grid of invoices with search, filter, date range, selection and pagination" />
+</picture>
+
+### Master Detail (`TilesmithMasterDetailComponent`)
+
+A grid whose rows open on a second grid. The detail rows are asked for when a row is first opened.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/master-detail-dark.webp" />
+  <img src="docs/images/master-detail-light.webp" alt="A grid of orders, one of them open on its lines" />
+</picture>
 
 ### Breadcrumb (`TilesmithBreadcrumbComponent`)
 
@@ -192,6 +215,8 @@ npm run demo
 ```
 
 Then navigate to `http://localhost:4200` in your browser.
+
+`.github/workflows/pages.yml` publishes the demo on GitHub Pages at each push on `main`, once Pages is turned on in the repository settings with GitHub Actions as its source.
 
 ## Building
 
