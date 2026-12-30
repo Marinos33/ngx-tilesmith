@@ -1,0 +1,45 @@
+<ngx-tilesmith-grid
+  [data]="data()"
+  [columns]="columns()"
+  [totalItemsCount]="totalItemsCount() ?? data().length"
+  [title]="title()"
+  [headingLevel]="headingLevel()"
+  [actions]="actions()"
+  [isLoading]="isLoading()"
+  [showSearchBar]="showSearchBar()"
+  [showRefreshButton]="showRefreshButton()"
+  [showPaginator]="showPaginator()"
+  [defaultPageSize]="defaultPageSize()"
+  [rowId]="rowId()"
+  [rowLabel]="rowLabel()"
+  [noDataText]="noDataText()"
+  [labels]="mergedLabels()"
+  (rowClick)="toggle($event)"
+  (pageChange)="pageChange.emit($event)"
+  (sortChange)="sortChange.emit($event)"
+  (searchChange)="searchChange.emit($event)"
+  (refresh)="refresh.emit($event)"
+>
+  <!-- The caller's templates are projected here, out of the grid's sight: hand them over. -->
+  @for (def of cellDefs(); track def) {
+    <ng-template [ngxTilesmithCellDef]="def.ngxTilesmithCellDef()" let-row let-value="value" let-columnDef="columnDef">
+      <ng-container
+        [ngTemplateOutlet]="def.template"
+        [ngTemplateOutletContext]="{ $implicit: $any(row), row: $any(row), value, columnDef }"
+      />
+    </ng-template>
+  }
+
+  <ng-template ngxTilesmithDetailDef [ngxTilesmithDetailDefFor]="data()" let-row>
+    <ngx-tilesmith-detail-panel
+      [row]="row"
+      [load]="details()"
+      [cache]="cache()"
+      [columns]="detailColumns()"
+      [cellDefs]="detailCellDefs()"
+      [labels]="mergedLabels()"
+      [title]="detailTitle()?.(row) ?? ''"
+      [headingLevel]="headingLevel() + 1"
+    />
+  </ng-template>
+</ngx-tilesmith-grid>

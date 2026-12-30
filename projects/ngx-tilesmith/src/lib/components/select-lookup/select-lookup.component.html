@@ -1,0 +1,148 @@
+@if (label()) {
+  <span class="sl-label" [id]="labelId">
+    {{ label() }}
+    @if (required()) {
+      <span class="sl-required" aria-hidden="true">*</span>
+    }
+  </span>
+}
+
+<div class="sl-group">
+  <div
+    ngCombobox
+    #combobox="ngCombobox"
+    cdkOverlayOrigin
+    #origin="cdkOverlayOrigin"
+    #trigger
+    class="sl-trigger"
+    [class.sl-trigger-open]="isOpen()"
+    [attr.aria-labelledby]="label() ? labelId : null"
+    [attr.aria-label]="label() ? null : noneLabel()"
+    [attr.aria-required]="required() || null"
+    [attr.aria-invalid]="error() ? true : null"
+    [attr.aria-describedby]="hint() || error() ? noteId : null"
+    [disabled]="isDisabled()"
+    [expanded]="isOpen()"
+    (expandedChange)="setOpen($event)"
+  >
+    <span class="sl-trigger-label" [class.sl-placeholder]="!hasValue()">{{ triggerText() }}</span>
+    <ngx-tilesmith-icon class="sl-chevron" name="expand_more" />
+  </div>
+
+  @if (showClear() && hasValue() && !isDisabled()) {
+    <button type="button" class="sl-clear" [title]="clearLabel()" [attr.aria-label]="clearLabel()" (click)="onClear($event); trigger.focus()">
+      <ngx-tilesmith-icon name="close" />
+    </button>
+  }
+</div>
+
+<ngx-tilesmith-field-note [noteId]="noteId" [hint]="hint()" [error]="error()" />
+
+<ng-template ngComboboxPopup [combobox]="combobox" popupType="dialog">
+  <!-- `inline` keeps the panel inside this element, so the CSS variables set on it reach the panel too. -->
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="origin"
+    [cdkConnectedOverlayOpen]="true"
+    cdkConnectedOverlayUsePopover="inline"
+    [cdkConnectedOverlayMatchWidth]="true"
+    [cdkConnectedOverlayPositions]="positions"
+    [cdkConnectedOverlayHasBackdrop]="true"
+    cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+    (backdropClick)="setOpen(false)"
+    (detach)="setOpen(false)"
+  >
+    <div
+      ngComboboxWidget
+      class="sl-panel"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-labelledby]="label() ? labelId : null"
+      [attr.aria-label]="label() ? null : noneLabel()"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      (keydown.escape)="onPanelEscape($event)"
+    >
+      @if (searchable()) {
+        <div class="sl-search">
+          <ngx-tilesmith-icon class="sl-search-icon" name="search" />
+          <input
+            #searchInput
+            cdkFocusInitial
+            class="sl-search-input"
+            type="text"
+            role="combobox"
+            autocomplete="off"
+            aria-autocomplete="list"
+            aria-expanded="true"
+            [attr.aria-controls]="listbox.id()"
+            [attr.aria-activedescendant]="listbox.activeDescendant()"
+            [attr.aria-label]="searchPlaceholder()"
+            [placeholder]="searchPlaceholder()"
+            [value]="searchTerm()"
+            (input)="onSearchInput($event)"
+            (keydown)="onSearchKeydown($event, listbox)"
+          />
+          @if (searchTerm()) {
+            <button type="button" class="sl-search-clear" [attr.aria-label]="mergedLabels().clearSearch" (click)="clearSearch()">
+              <ngx-tilesmith-icon name="close" />
+            </button>
+          }
+        </div>
+      }
+
+      @if (loading()) {
+        <!-- A header rather than a disabled option, which would be announced as a choice. -->
+        <div class="sl-loading" role="status">
+          <span class="sl-spinner" aria-hidden="true"></span>
+          <span>{{ mergedLabels().loading }}</span>
+        </div>
+      }
+
+      <!-- With a search field, focus never leaves it: hence no tab stop here and no focus on mouse down. -->
+      <div
+        ngListbox
+        #listbox="ngListbox"
+        class="sl-list"
+        focusMode="activedescendant"
+        selectionMode="explicit"
+        [tabindex]="searchable() ? -1 : 0"
+        [attr.cdkFocusInitial]="searchable() ? null : ''"
+        [attr.aria-labelledby]="label() ? labelId : null"
+        [attr.aria-label]="label() ? null : noneLabel()"
+        [value]="listedSelection()"
+        (valueChange)="onListChange($event)"
+        (mousedown)="searchable() && $event.preventDefault()"
+      >
+        @if (allowNone()) {
+          <div
+            ngOption
+            #none="ngOption"
+            class="sl-option sl-none-option"
+            [class.sl-option-active]="none.active()"
+            [value]="null"
+            [label]="noneLabel()"
+          >
+            <span class="sl-option-label">{{ noneLabel() }}</span>
+          </div>
+        }
+        @for (item of filteredItems(); track trackByFn($index, item)) {
+          <div
+            ngOption
+            #option="ngOption"
+            class="sl-option"
+            [class.sl-option-active]="option.active()"
+            [value]="value(item)"
+            [label]="display(item)"
+          >
+            <span class="sl-option-label">{{ display(item) }}</span>
+          </div>
+        }
+      </div>
+
+      @if (isEmpty()) {
+        <p class="sl-empty" role="status">{{ emptyText() }}</p>
+      }
+    </div>
+  </ng-template>
+</ng-template>

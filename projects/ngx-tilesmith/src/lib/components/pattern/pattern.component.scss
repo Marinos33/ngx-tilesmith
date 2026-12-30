@@ -1,0 +1,32 @@
+// Tilesmith Pattern. Customizable: `--ngx-tilesmith-pattern-1` to `-4`, and `--ngx-tilesmith-pattern-bg` behind the tiles.
+
+:host {
+  display: block;
+  overflow: hidden;
+  background-color: var(--ngx-tilesmith-pattern-bg, transparent);
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+svg {
+  display: block;
+}
+
+// The first two follow the theme, so a band matches the rest of a rebranded application.
+.color-1 {
+  fill: var(--ngx-tilesmith-pattern-1, var(--ngx-tilesmith-primary, light-dark(#3b2bd6, #a99fff)));
+}
+
+.color-2 {
+  fill: var(--ngx-tilesmith-pattern-2, var(--ngx-tilesmith-accent, #ffc93c));
+}
+
+.color-3 {
+  fill: var(--ngx-tilesmith-pattern-3, #f04a2a);
+}
+
+.color-4 {
+  fill: var(--ngx-tilesmith-pattern-4, #8fd0ff);
+}

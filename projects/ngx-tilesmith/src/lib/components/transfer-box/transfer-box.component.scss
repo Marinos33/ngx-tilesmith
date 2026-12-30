@@ -1,0 +1,295 @@
+@use '../../styles/tilesmith' as ts;
+
+// Tilesmith Transfer Box. Customizable: every `--ngx-tilesmith-tb-*` variable below.
+
+:host {
+  @include ts.tokens;
+  --_tb-gap: var(--ngx-tilesmith-tb-gap, 12px);
+  --_tb-radius: var(--ngx-tilesmith-tb-radius, 0 20px 0 0);
+  --_tb-row-height: var(--ngx-tilesmith-tb-row-height, 40px);
+  --_tb-checkbox-size: var(--ngx-tilesmith-tb-checkbox-size, 18px);
+  --_tb-hover-bg: var(--ngx-tilesmith-tb-hover-bg, var(--_field));
+  --_tb-selected-bg: var(--ngx-tilesmith-tb-selected-bg, var(--_selected));
+  --_tb-header-bg: var(--ngx-tilesmith-tb-header-bg, var(--_bar));
+  --_tb-header-text: var(--ngx-tilesmith-tb-header-text, var(--_on-bar));
+  --_tb-disabled-opacity: var(--ngx-tilesmith-tb-disabled-opacity, 0.6);
+
+  display: block;
+  width: 100%;
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+:host(.tb-disabled) .tb-container {
+  opacity: var(--_tb-disabled-opacity);
+  pointer-events: none;
+}
+
+.tb-header {
+  @include ts.heading;
+  margin: 0 0 12px;
+  font-size: 1rem;
+  color: var(--_ink);
+}
+
+// --- Layout ----------------------------------------------------------------
+// Source | rail | target. The rail is content-width so both lists keep the
+// same size, and it turns into a horizontal strip once they stack.
+
+.tb-lists {
+  display: flex;
+  align-items: stretch;
+  gap: var(--_tb-gap);
+  width: 100%;
+
+  @media (max-width: 720px) {
+    flex-direction: column;
+  }
+}
+
+.tb-column {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 2px solid var(--_field);
+  border-radius: var(--_tb-radius);
+  background-color: var(--_surface);
+}
+
+.tb-column-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  min-height: 46px;
+  box-sizing: border-box;
+  padding: 4px 10px 4px 12px;
+  background-color: var(--_tb-header-bg);
+  color: var(--_tb-header-text);
+}
+
+.tb-column-title {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tb-column-count {
+  margin-right: auto;
+  padding: 3px 8px;
+  border-radius: var(--_radius-badge);
+  background-color: var(--_accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--_on-accent);
+  white-space: nowrap;
+  // The count changes on every click; tabular figures stop the badge resizing.
+  font-variant-numeric: tabular-nums;
+}
+
+.tb-reorder {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.tb-reorder-button:not(:hover:not(:disabled)) {
+  color: inherit;
+}
+
+// --- Search ----------------------------------------------------------------
+
+.tb-search-row {
+  flex-shrink: 0;
+  padding: 0 8px 0 12px;
+  border-bottom: 2px solid var(--_field);
+
+  &:has(input:focus-visible) {
+    border-bottom-color: var(--_primary);
+  }
+}
+
+.tb-search-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+
+  input {
+    @include ts.bare-input;
+    flex: 1;
+    font-size: 0.875rem;
+  }
+}
+
+.tb-search-icon {
+  color: var(--_muted);
+}
+
+.tb-search-clear {
+  @include ts.icon-button(28px);
+}
+
+// --- Lists -----------------------------------------------------------------
+
+.tb-list-area {
+  position: relative;
+}
+
+// The CDK turns touch scrolling off on whatever can be dragged. Here a drag starts with a long press.
+.cdk-drag {
+  touch-action: manipulation !important;
+}
+
+.tb-list {
+  // The `height` input is written on the element and wins over both.
+  height: 280px;
+  overflow-y: auto;
+  outline: 0;
+
+  @media (max-width: 720px) {
+    height: 200px;
+  }
+
+  &.cdk-drop-list-receiving,
+  &.cdk-drop-list-dragging {
+    background-color: var(--_field);
+  }
+}
+
+.tb-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  // An item can still be dropped on the empty list underneath.
+  pointer-events: none;
+}
+
+.tb-option {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--_tb-row-height);
+  padding: 4px 12px;
+  background-color: var(--_surface);
+  color: var(--_ink);
+  font-size: 0.875rem;
+  outline: 0;
+  cursor: pointer;
+  user-select: none;
+
+  &:hover:not([aria-disabled='true']) {
+    background-color: var(--_tb-hover-bg);
+  }
+
+  &[aria-selected='true'] {
+    background-color: var(--_tb-selected-bg);
+    font-weight: 600;
+  }
+
+  &[aria-disabled='true'] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.tb-list:focus-within .tb-option-active {
+  outline: 2px solid var(--_primary);
+  outline-offset: -2px;
+}
+
+.tb-option-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tb-mark {
+  --_size: var(--_tb-checkbox-size);
+  @include ts.option-mark(var(--_size));
+}
+
+// --- Drag and drop ---
+
+.cdk-drag-placeholder {
+  opacity: 0.35;
+}
+
+.cdk-drag-preview {
+  border: 2px solid var(--_ink);
+  border-radius: var(--_radius-mark);
+  background-color: var(--_accent);
+  color: var(--_on-accent);
+  cursor: grabbing;
+}
+
+.cdk-drag-animating,
+.tb-list.cdk-drop-list-dragging .tb-option:not(.cdk-drag-placeholder) {
+  transition: transform 180ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cdk-drag-animating,
+  .tb-list.cdk-drop-list-dragging .tb-option:not(.cdk-drag-placeholder) {
+    transition: none;
+  }
+}
+
+// --- Transfer rail ---------------------------------------------------------
+
+.tb-rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  // Wider than the gap inside a group, so direction reads before icon shape.
+  gap: 14px;
+  flex-shrink: 0;
+
+  @media (max-width: 720px) {
+    flex-direction: row;
+    justify-content: center;
+
+    // Down the page rather than across it, once the columns are stacked.
+    ngx-tilesmith-icon {
+      transform: rotate(90deg);
+    }
+  }
+}
+
+.tb-rail-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &:empty {
+    display: none;
+  }
+
+  @media (max-width: 720px) {
+    flex-direction: row;
+  }
+}
+
+.tb-rail-button {
+  border: 2px solid var(--_ink);
+  color: var(--_ink);
+
+  // The two single-arrow buttons act on the current selection, the primary
+  // path through the component, so they carry the colour while they are live.
+  &.is-primary:not(:disabled) {
+    border-color: var(--_primary);
+    background-color: var(--_primary);
+    color: var(--_on-primary);
+  }
+}

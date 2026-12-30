@@ -1,0 +1,30 @@
+.fb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.fb-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  margin: 24px 0 0;
+  padding-top: 16px;
+  border-top: 2px solid var(--ngx-tilesmith-field);
+
+  dt {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ngx-tilesmith-muted);
+  }
+
+  dd {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ngx-tilesmith-ink);
+  }
+}

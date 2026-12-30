@@ -1,0 +1,98 @@
+@if (defs().length) {
+  <button
+    type="button"
+    class="fp-trigger"
+    cdkOverlayOrigin
+    #origin="cdkOverlayOrigin"
+    #trigger
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="isOpen()"
+    (click)="open()"
+  >
+    <ngx-tilesmith-icon name="filter_list" />
+    <span>{{ mergedLabels().filters }}</span>
+    @if (activeCount() > 0) {
+      <span class="fp-count">{{ activeCount() }}</span>
+    }
+  </button>
+
+  @for (chip of chips(); track chip.key + ':' + (typeof chip.id) + chip.id) {
+    <button
+      type="button"
+      class="fp-chip"
+      [attr.aria-label]="mergedLabels().remove + ' ' + chip.filterLabel + ': ' + chip.label"
+      (click)="removeChip(chip)"
+    >
+      {{ chip.label }}
+      <ngx-tilesmith-icon name="close" />
+    </button>
+  }
+
+  <!-- The backdrop makes the dialog really modal: the trigger and chips cannot
+       be clicked while the draft is open. A select's panel has its own overlay
+       and backdrop above this one, so picking an option is not a click on it. -->
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="origin"
+    [cdkConnectedOverlayOpen]="isOpen()"
+    cdkConnectedOverlayUsePopover="inline"
+    [cdkConnectedOverlayPositions]="positions"
+    [cdkConnectedOverlayPush]="true"
+    [cdkConnectedOverlayHasBackdrop]="true"
+    cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+    (backdropClick)="onBackdropClick()"
+    (overlayKeydown)="onOverlayKeydown($event)"
+    (detach)="cancel()"
+  >
+    <div
+      class="fp-panel"
+      role="dialog"
+      aria-modal="true"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      [attr.aria-label]="mergedLabels().advancedFilters"
+    >
+      <h2 class="fp-title">{{ mergedLabels().advancedFilters }}</h2>
+
+      <fieldset class="fp-shown">
+        <legend>{{ mergedLabels().displayedFilters }}</legend>
+        @for (def of defs(); track def.key()) {
+          <label class="fp-check">
+            <input type="checkbox" #box [checked]="isShown(def.key())" (change)="toggleShown(def.key(), box.checked)" />
+            {{ def.label() }}
+          </label>
+        }
+      </fieldset>
+
+      <div class="fp-fields">
+        @for (def of draftDefs(); track def.key()) {
+          @if (def.template; as template) {
+            <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="fieldContext(def.key())" />
+          } @else {
+            <ngx-tilesmith-multi-select
+              [label]="def.label()"
+              [options]="def.options()"
+              [selectedIds]="draft()[def.key()] ?? []"
+              [searchable]="true"
+              [clearButtonTitle]="mergedLabels().clear"
+              [searchPlaceholder]="mergedLabels().search"
+              [emptyText]="mergedLabels().noResults"
+              [placeholder]="mergedLabels().any"
+              [labels]="mergedLabels()"
+              (selectionChange)="change(def.key(), $event)"
+            />
+          }
+        }
+      </div>
+
+      <p class="fp-pending" role="status">{{ closeRefused() ? mergedLabels().pendingChanges : '' }}</p>
+
+      <div class="fp-actions">
+        <button ngxTilesmithButton="text" type="button" (click)="reset()">{{ mergedLabels().reset }}</button>
+        <span class="fp-spacer"></span>
+        <button ngxTilesmithButton="outline" type="button" (click)="cancel()">{{ mergedLabels().cancel }}</button>
+        <button #applyButton ngxTilesmithButton type="button" (click)="apply()">{{ mergedLabels().apply }}</button>
+      </div>
+    </div>
+  </ng-template>
+}

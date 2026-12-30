@@ -1,0 +1,132 @@
+<span class="dr-label" [id]="labelId">{{ label() }}</span>
+
+<div class="dr-group">
+  <div
+    class="dr-field"
+    role="group"
+    cdkOverlayOrigin
+    #origin="cdkOverlayOrigin"
+    [class.is-open]="isOpen()"
+    [class.is-disabled]="isDisabled()"
+    [class.is-invalid]="message()"
+    [attr.aria-labelledby]="labelId"
+    [attr.aria-describedby]="hint() || message() ? noteId : null"
+  >
+    <input
+      #start
+      class="dr-input"
+      type="text"
+      autocomplete="off"
+      [value]="texts().start"
+      [placeholder]="startPlaceholder()"
+      [disabled]="isDisabled()"
+      [attr.aria-label]="startPlaceholder()"
+      [attr.aria-invalid]="!!(invalid().start || error()) || null"
+      [attr.aria-describedby]="invalid().start ? noteId : null"
+      (change)="onTyped('start', start.value)"
+    />
+    <span class="dr-separator" aria-hidden="true">–</span>
+    <input
+      #end
+      class="dr-input"
+      type="text"
+      autocomplete="off"
+      [value]="texts().end"
+      [placeholder]="endPlaceholder()"
+      [disabled]="isDisabled()"
+      [attr.aria-label]="endPlaceholder()"
+      [attr.aria-invalid]="!!(invalid().end || error()) || null"
+      [attr.aria-describedby]="invalid().end ? noteId : null"
+      (change)="onTyped('end', end.value)"
+    />
+
+    @if (showClear() && hasValue() && !isDisabled()) {
+      <button
+        type="button"
+        class="dr-button dr-clear"
+        [ngxTilesmithTooltip]="clearTooltip()"
+        [attr.aria-label]="clearTooltip()"
+        (click)="clear(); start.focus()"
+      >
+        <ngx-tilesmith-icon name="close" />
+      </button>
+    }
+
+    <button
+      type="button"
+      class="dr-button dr-toggle"
+      aria-haspopup="dialog"
+      [disabled]="isDisabled()"
+      [attr.aria-expanded]="isOpen()"
+      [attr.aria-label]="mergedLabels().openCalendar"
+      (click)="isOpen.set(true)"
+    >
+      <ngx-tilesmith-icon name="calendar" />
+    </button>
+  </div>
+
+  <!-- The shortcuts sit beside the field, so a frequent range is two clicks away without the calendar. -->
+  @if (hasPresets()) {
+    <button
+      type="button"
+      class="dr-button dr-presets-trigger"
+      [disabled]="isDisabled()"
+      [cdkMenuTriggerFor]="presetMenu"
+      [ngxTilesmithTooltip]="presetsTooltip()"
+      [attr.aria-label]="presetsTooltip()"
+    >
+      <ngx-tilesmith-icon name="more_time" />
+    </button>
+
+    <ng-template #presetMenu>
+      <ngx-tilesmith-menu class="dr-preset-menu">
+        @for (preset of presets(); track preset.label) {
+          <button
+            cdkMenuItem
+            type="button"
+            [cdkMenuItemDisabled]="!presetRange(preset)"
+            (cdkMenuItemTriggered)="applyPreset(preset)"
+          >
+            {{ preset.label }}
+          </button>
+        }
+      </ngx-tilesmith-menu>
+    </ng-template>
+  }
+</div>
+
+<ngx-tilesmith-field-note [noteId]="noteId" [hint]="hint()" [error]="message()" />
+
+<!-- `inline` keeps the calendar inside this element, so the CSS variables set on it reach it too. -->
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="isOpen()"
+  cdkConnectedOverlayUsePopover="inline"
+  [cdkConnectedOverlayPositions]="positions"
+  [cdkConnectedOverlayPush]="true"
+  [cdkConnectedOverlayHasBackdrop]="true"
+  cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+  (backdropClick)="isOpen.set(false)"
+  (detach)="isOpen.set(false)"
+>
+  <div
+    class="dr-panel"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="mergedLabels().openCalendar"
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
+    (keydown.escape)="onPanelEscape($event)"
+  >
+    <ngx-tilesmith-calendar
+      [start]="current().startDate"
+      [end]="current().endDate"
+      [min]="minDate()"
+      [max]="maxDate()"
+      [locale]="locale()"
+      [labels]="mergedLabels()"
+      (picked)="onPicked($event)"
+    />
+  </div>
+</ng-template>

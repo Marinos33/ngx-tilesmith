@@ -1,0 +1,135 @@
+:host {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 32px 40px;
+  padding: 28px;
+  border-radius: 0 28px 0 0;
+  background: var(--ngx-tilesmith-surface);
+
+  @media (max-width: 600px) {
+    padding: 20px 16px;
+  }
+}
+
+.controls {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.palettes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.palette {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px 0 8px;
+  border: 2px solid var(--ngx-tilesmith-field);
+  border-radius: var(--ngx-tilesmith-radius-button);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--ngx-tilesmith-field);
+  }
+
+  &[aria-pressed='true'] {
+    border-color: var(--ngx-tilesmith-ink);
+    font-weight: 600;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ngx-tilesmith-ink);
+    outline-offset: 2px;
+  }
+}
+
+// Two quarter discs, as in the logo.
+.swatch {
+  display: flex;
+  flex-shrink: 0;
+
+  span {
+    width: 14px;
+    height: 28px;
+    border-radius: 14px 0 0 14px;
+  }
+
+  span + span {
+    border-radius: 0 0 14px 0;
+  }
+}
+
+.pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 14px;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  input {
+    width: 44px;
+    height: 32px;
+    padding: 2px;
+    border: 2px solid var(--ngx-tilesmith-ink);
+    background: none;
+    cursor: pointer;
+  }
+}
+
+.result {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+
+pre {
+  overflow: auto;
+  max-height: 340px;
+  min-height: 160px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 16px;
+  border-radius: 0 16px 0 0;
+  background: var(--ngx-tilesmith-field);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

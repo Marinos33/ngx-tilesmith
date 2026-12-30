@@ -1,0 +1,57 @@
+<div class="controls">
+  <fieldset>
+    <legend>Colours</legend>
+    <div class="palettes">
+      @for (palette of palettes; track palette.name) {
+        <button
+          type="button"
+          class="palette"
+          [attr.aria-pressed]="isPicked(palette)"
+          (click)="theme.update({ primary: palette.primary, accent: palette.accent })"
+        >
+          <span class="swatch" aria-hidden="true">
+            <span [style.background-color]="palette.primary"></span>
+            <span [style.background-color]="palette.accent"></span>
+          </span>
+          {{ palette.name }}
+        </button>
+      }
+    </div>
+
+    <div class="pickers">
+      <label>
+        <input #primary type="color" [value]="theme.choice().primary" (input)="theme.update({ primary: primary.value })" />
+        Main colour
+      </label>
+      <label>
+        <input #accent type="color" [value]="theme.choice().accent" (input)="theme.update({ accent: accent.value })" />
+        Accent
+      </label>
+    </div>
+  </fieldset>
+
+  <ngx-tilesmith-radio-group
+    label="Corners"
+    layout="row"
+    [options]="corners"
+    [value]="theme.choice().corners"
+    (valueChange)="theme.update({ corners: $event ?? 'tile' })"
+  />
+  <ngx-tilesmith-radio-group
+    label="Font"
+    layout="row"
+    [options]="fonts"
+    [value]="theme.choice().font"
+    (valueChange)="theme.update({ font: $event ?? 'tilesmith' })"
+  />
+</div>
+
+<div class="result">
+  <pre tabindex="0" aria-label="CSS of this look"><code>{{ theme.css() }}</code></pre>
+  <div class="result-actions">
+    <button type="button" ngxTilesmithButton (click)="copy()">Copy the CSS</button>
+    <button type="button" ngxTilesmithButton="text" (click)="theme.reset()">
+      <ngx-tilesmith-icon name="restart_alt" /> Back to the default look
+    </button>
+  </div>
+</div>

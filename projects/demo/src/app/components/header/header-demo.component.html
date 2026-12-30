@@ -1,0 +1,383 @@
+<section id="header-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Header</h1>
+    <p class="section-description">
+      The top app bar: logo, title, sidebar toggle, home/settings, theme and
+      language switches, a projectable nav row that collapses into a dropdown on mobile,
+      with theme-aware hover states.
+    </p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Header feature highlights">
+    <li>Nav item badges</li>
+    <li>Theme toggle</li>
+    <li>Language switcher</li>
+    <li>Quick-nav dropdown</li>
+    <li>Keyboard focus support</li>
+  </ul>
+
+  <div class="demo-card">
+    <h2>Live Demo</h2>
+    <p class="demo-card-description">
+      Notifications and Messages carry a badge — a small indicator dot, so a long value
+      like "New" never overlaps the icons next to it. The logout button sits after the other actions,
+      just before the language switch. Resize the window below 768px wide to see the nav items move
+      into the quick-nav dropdown.
+    </p>
+
+    <div class="header-demo-wrapper">
+      <ngx-tilesmith-header
+        [config]="config()"
+        [quickNavItems]="quickNavItems()"
+        [navItems]="navItems()"
+        [headerHeight]="'56px'"
+        (themeChange)="onThemeChange($event)"
+        (languageChange)="onLanguageChange($event)"
+        (logout)="onLogout()"
+      />
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <h2>Usage</h2>
+    <div class="code-example">
+      <h3>Basic usage</h3>
+      <pre><code>&lt;ngx-tilesmith-header
+  [config]="config"
+  [navItems]="navItems"
+  (themeChange)="onThemeChange($event)"&gt;
+&lt;/ngx-tilesmith-header&gt;</code></pre>
+    </div>
+
+    <div class="code-example">
+      <h3>TilesmithNavItem — with an optional <code>badge</code></h3>
+      <pre><code>const navItems: TilesmithNavItem[] = [
+  &#123; label: 'Notifications', route: '/notifications', icon: 'notifications', badge: 5 &#125;,
+  &#123; label: 'Messages', route: '/messages', icon: 'mail', badge: 'New' &#125;
+];</code></pre>
+    </div>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>API reference</h2>
+    <p>
+      Import <code>TilesmithHeaderComponent</code> from <code>ngx-tilesmith</code> and use the
+      <code>ngx-tilesmith-header</code> selector. The component is standalone — add it to the
+      <code>imports</code> array of whichever component hosts it.
+    </p>
+
+    <h3>Inputs</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Input</th>
+            <th>Type</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>config</code></td>
+            <td><code>TilesmithHeaderConfig</code></td>
+            <td><code>&#123;&#125;</code></td>
+            <td>
+              Logo, title and which built-in buttons to show. Merged over the defaults, so you only
+              pass the keys you want to change. See the interface below.
+            </td>
+          </tr>
+          <tr>
+            <td><code>navItems</code></td>
+            <td><code>TilesmithNavItem[]</code></td>
+            <td><code>[]</code></td>
+            <td>
+              Icon buttons in the right-hand group. On viewports of 768px or less they move into the
+              quick-nav dropdown instead, so they never overflow the bar.
+            </td>
+          </tr>
+          <tr>
+            <td><code>quickNavItems</code></td>
+            <td><code>TilesmithQuickNavItem[]</code></td>
+            <td><code>[]</code></td>
+            <td>
+              Entries for the quick-nav dropdown, rendered as an icon grid. Needs
+              <code>config.showQuickNav: true</code> to appear on desktop.
+            </td>
+          </tr>
+          <tr>
+            <td><code>languages</code></td>
+            <td><code>TilesmithLanguage[]</code></td>
+            <td><code>en / fr / nl</code></td>
+            <td>Choices in the language menu. Pass <code>[]</code> to hide the selector entirely.</td>
+          </tr>
+          <tr>
+            <td><code>initialLanguageCode</code></td>
+            <td><code>string</code></td>
+            <td><code>'en'</code></td>
+            <td>
+              Language selected on first load. A previously persisted choice wins over this; if
+              neither matches, the first entry of <code>languages</code> is used.
+            </td>
+          </tr>
+          <tr>
+            <td><code>initialDarkTheme</code></td>
+            <td><code>boolean | undefined</code></td>
+            <td><code>undefined</code></td>
+            <td>
+              Theme on first load. Leave it <code>undefined</code> to follow the OS setting
+              (<code>prefers-color-scheme</code>). A persisted choice wins over both.
+            </td>
+          </tr>
+          <tr>
+            <td><code>persistPreferences</code></td>
+            <td><code>boolean</code></td>
+            <td><code>true</code></td>
+            <td>
+              Writes the theme and language to <code>localStorage</code> and reads them back on
+              load. Set to <code>false</code> if your app stores them itself.
+            </td>
+          </tr>
+          <tr>
+            <td><code>themeStorageKey</code></td>
+            <td><code>string</code></td>
+            <td><code>'ngx-tilesmith-header-theme'</code></td>
+            <td>
+              <code>localStorage</code> key for the theme. Change it if two apps share an origin.
+            </td>
+          </tr>
+          <tr>
+            <td><code>languageStorageKey</code></td>
+            <td><code>string</code></td>
+            <td><code>'ngx-tilesmith-header-language'</code></td>
+            <td><code>localStorage</code> key for the language.</td>
+          </tr>
+          <tr>
+            <td><code>headerHeight</code></td>
+            <td><code>string</code></td>
+            <td><code>'60px'</code></td>
+            <td>
+              Any CSS length. Set the same value on the sidebar's <code>headerHeight</code> so the
+              two line up.
+            </td>
+          </tr>
+          <tr>
+            <td><code>sidebarOpened</code></td>
+            <td><code>boolean</code></td>
+            <td><code>false</code></td>
+            <td>Drives the toggle's icon (<code>menu</code> vs <code>menu_open</code>).</td>
+          </tr>
+          <tr>
+            <td><code>leftContentTemplate</code></td>
+            <td><code>TemplateRef&lt;unknown&gt; | null</code></td>
+            <td><code>null</code></td>
+            <td>
+              Projected after the logo and title. Hidden below 768px, so keep anything essential out
+              of it.
+            </td>
+          </tr>
+          <tr>
+            <td><code>rightContentTemplate</code></td>
+            <td><code>TemplateRef&lt;unknown&gt; | null</code></td>
+            <td><code>null</code></td>
+            <td>Projected before the icon group — a user menu, a search field, a status chip.</td>
+          </tr>
+          <tr>
+            <td><code>tooltips</code></td>
+            <td><code>Partial&lt;TilesmithHeaderTooltips&gt;</code></td>
+            <td><code>&#123;&#125;</code></td>
+            <td>
+              Overrides the built-in English tooltips — the hook for i18n. Keys:
+              <code>quickNav</code>, <code>home</code>, <code>settings</code>,
+              <code>switchToLight</code>, <code>switchToDark</code>, <code>language</code>,
+              <code>toggleSidebar</code>, <code>logout</code>.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Outputs</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Output</th>
+            <th>Payload</th>
+            <th>Fires when</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>themeChange</code></td>
+            <td><code>&#123; isDark: boolean &#125;</code></td>
+            <td>
+              The theme button is pressed. The component has already toggled the
+              <code>dark-theme</code> class on <code>&lt;html&gt;</code> — use this to mirror the
+              choice into your own state or backend.
+            </td>
+          </tr>
+          <tr>
+            <td><code>languageChange</code></td>
+            <td><code>&#123; language: TilesmithLanguage &#125;</code></td>
+            <td>
+              A language is picked, or the one saved by an earlier visit is restored in place of
+              <code>initialLanguageCode</code>. The component only tracks the selection; switching your
+              i18n runtime is up to you.
+            </td>
+          </tr>
+          <tr>
+            <td><code>logoClick</code></td>
+            <td><code>void</code></td>
+            <td>
+              The logo is clicked. Navigation to <code>config.logoRoute</code> happens anyway — this
+              is for analytics or side effects.
+            </td>
+          </tr>
+          <tr>
+            <td><code>toggleSidebar</code></td>
+            <td><code>void</code></td>
+            <td>
+              The hamburger button is clicked. Wire it to
+              <code>sidebar.toggleSidenav()</code>.
+            </td>
+          </tr>
+          <tr>
+            <td><code>logout</code></td>
+            <td><code>void</code></td>
+            <td>
+              The logout button (placed just before the language switch, shown only with
+              <code>config.showLogoutButton: true</code>) is clicked. The header signs nobody out
+              itself — clear your session and navigate here.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Types</h3>
+    <div class="code-example">
+      <pre><code>interface TilesmithHeaderConfig &#123;
+  logoSrc?: string;            // '' — no logo rendered when empty
+  logoAlt?: string;            // 'Logo'
+  logoHeight?: number;         // 32
+  logoWidth?: number;          // 32
+  logoRoute?: string;          // '/'
+  title?: string;              // '' — no title rendered when empty
+  showHomeButton?: boolean;    // true
+  homeRoute?: string;          // '/home'
+  showSettingsButton?: boolean;// true
+  settingsRoute?: string;      // '/settings'
+  showThemeToggle?: boolean;   // true
+  showLanguageSelector?: boolean; // true
+  showQuickNav?: boolean;      // false
+  showPattern?: boolean;       // false — a band of tiles before the icons, not shown on mobile
+  showLogoutButton?: boolean;  // false — trailing logout icon, emits `logout`
+&#125;
+
+interface TilesmithNavItem &#123;
+  icon: string;    // icon name, see the Icons note
+  label: string;   // also the accessible name
+  route: string;   // an app route, or an http(s) URL for an external link
+  tooltip?: string;
+  badge?: string | number; // small trailing indicator, e.g. 5 or 'New'
+&#125;
+
+interface TilesmithQuickNavItem &#123; icon: string; label: string; route: string; &#125;
+interface TilesmithLanguage &#123; code: string; name: string; &#125;</code></pre>
+    </div>
+
+    <h3>Full example</h3>
+    <div class="code-example">
+      <h3>Component</h3>
+      <pre><code>import &#123; Component, signal, viewChild &#125; from '@angular/core';
+import &#123;
+  TilesmithHeaderComponent,
+  TilesmithSidebarComponent,
+  TilesmithHeaderConfig,
+  TilesmithNavItem,
+  TilesmithThemeChangeEvent,
+  TilesmithLanguageChangeEvent,
+&#125; from 'ngx-tilesmith';
+
+&#64;Component(&#123;
+  selector: 'app-shell',
+  imports: [TilesmithHeaderComponent, TilesmithSidebarComponent],
+  templateUrl: './shell.component.html',
+&#125;)
+export class ShellComponent &#123;
+  readonly sidebar = viewChild(TilesmithSidebarComponent);
+
+  readonly config: TilesmithHeaderConfig = &#123;
+    title: 'Acme Dashboard',
+    logoSrc: '/assets/logo.svg',
+    logoRoute: '/dashboard',
+    showHomeButton: true,
+    homeRoute: '/dashboard',
+    showSettingsButton: false,
+  &#125;;
+
+  readonly navItems = signal&lt;TilesmithNavItem[]&gt;([
+    &#123; icon: 'notifications', label: 'Alerts', route: '/alerts', badge: 3 &#125;,
+    &#123; icon: 'help', label: 'Docs', route: 'https://docs.example.com' &#125;,
+  ]);
+
+  readonly sidebarOpened = signal(false);
+
+  toggleSidebar = () =&gt; this.sidebar()?.toggleSidenav();
+
+  onThemeChange(e: TilesmithThemeChangeEvent) &#123;
+    // the dark-theme class is already applied; persist it server-side if you need to
+    this.prefs.save(&#123; dark: e.isDark &#125;);
+  &#125;
+
+  onLanguageChange(e: TilesmithLanguageChangeEvent) &#123;
+    this.translate.use(e.language.code);
+  &#125;
+&#125;</code></pre>
+    </div>
+
+    <div class="code-example">
+      <h3>Template</h3>
+      <pre><code>&lt;ngx-tilesmith-header
+  [config]="config"
+  [navItems]="navItems()"
+  [sidebarOpened]="sidebarOpened()"
+  [tooltips]="&#123; home: 'Accueil', settings: 'Paramètres' &#125;"
+  (toggleSidebar)="toggleSidebar()"
+  (themeChange)="onThemeChange($event)"
+  (languageChange)="onLanguageChange($event)"&gt;
+&lt;/ngx-tilesmith-header&gt;</code></pre>
+    </div>
+
+    <h3>Notes</h3>
+    <ul>
+      <li>
+        The host is <code>position: fixed</code> at <code>z-index: 1100</code>. Whatever sits below
+        it needs a matching top offset — see how the sidebar is placed in this demo's
+        <code>app.scss</code>.
+      </li>
+      <li>
+        Theming works by toggling a <code>dark-theme</code> class on
+        <code>&lt;html&gt;</code>. Every component of the library follows it. For your own pages,
+        define the class in your global stylesheet.
+      </li>
+      <li>
+        A <code>route</code> starting with <code>http</code> renders as an external link with
+        <code>target="_blank"</code> and <code>rel="noopener noreferrer"</code>.
+      </li>
+      <li>
+        The bar's colours are <code>--ngx-tilesmith-header-bg</code> and
+        <code>--ngx-tilesmith-header-text</code>, which fall back on
+        <code>--ngx-tilesmith-bar</code> and <code>--ngx-tilesmith-on-bar</code>. Hover and active
+        states are derived from the text colour.
+      </li>
+      <li>
+        Icons, in every component: a name the library draws itself (<code>TILESMITH_ICONS</code>),
+        one you add with <code>provideTilesmithIcons(&#123; paths &#125;)</code>, or any name of the
+        Material Icons font if your page loads it. <code>fontClass</code> selects another ligature
+        font.
+      </li>
+    </ul>
+  </div>
+</section>

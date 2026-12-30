@@ -1,0 +1,448 @@
+<section id="date-range-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Date Range &amp; Empty State</h1>
+    <p class="section-description">
+      Two pieces lifted out of the grid. The date filter was locked inside
+      <code>ngx-tilesmith-grid</code> and unusable anywhere else; the empty state was a single line of
+      grey text at the moment the user most needs telling what happened. Both are components now,
+      and the grid renders them instead of its own copies.
+    </p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Date range and empty state highlights">
+    <li>Quick ranges</li>
+    <li>Clear affordance</li>
+    <li>Composed empty state</li>
+    <li>Controlled value</li>
+    <li>Keyboard &amp; screen reader support</li>
+  </ul>
+
+  <div class="demo-card">
+    <h2>Live demo</h2>
+    <p class="demo-card-description">
+      Pick a range — the list below filters, and narrowing it far enough shows the empty state with
+      an action that resets the filter. The second field carries the quick-ranges menu; the first
+      does not, because <code>presets</code> is empty by default.
+    </p>
+
+    <div class="dr-demo-grid">
+      <ngx-tilesmith-date-range
+        label="Ordered"
+        [startDate]="startDate()"
+        [endDate]="endDate()"
+        (rangeChange)="onRangeChange($event)"
+      />
+
+      <ngx-tilesmith-date-range
+        label="Ordered (with presets)"
+        [startDate]="startDate()"
+        [endDate]="endDate()"
+        [presets]="presets"
+        (rangeChange)="onRangeChange($event)"
+      />
+    </div>
+
+    <div class="dr-results">
+      @if (visibleOrders().length) {
+        @for (order of visibleOrders(); track order.product) {
+          <div class="dr-order">
+            <span>{{ order.product }}</span>
+            <span class="dr-client">{{ order.client }} · {{ order.orderedAt | date }}</span>
+          </div>
+        }
+      } @else {
+        <ngx-tilesmith-empty-state
+          icon="event_busy"
+          title="No orders in this range"
+          message="Nothing was ordered between those dates. Widen the range, or clear it to see everything."
+          actionLabel="Clear dates"
+          actionIcon="clear"
+          [compact]="true"
+          (action)="clearRange()"
+        />
+      }
+    </div>
+
+    <dl class="dr-readout">
+      <div>
+        <dt>Last event</dt>
+        <dd>{{ lastEvent() }}</dd>
+      </div>
+      <div>
+        <dt>Matching orders</dt>
+        <dd>{{ visibleOrders().length }}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>Date range — API reference</h2>
+    <p>
+      Import <code>TilesmithDateRangeComponent</code> from <code>ngx-tilesmith</code> and use the
+      <code>ngx-tilesmith-date-range</code> selector. It needs no provider: the order of
+      day and month, the names and the first day of the week follow your application's
+      <code>LOCALE_ID</code>.
+    </p>
+
+    <h3>Inputs</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Input</th>
+            <th>Type</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>startDate</code></td>
+            <td><code>Date | null</code></td>
+            <td><code>null</code></td>
+            <td>
+              Start of the range. The value is controlled — the component renders what you give it
+              and never holds its own.
+            </td>
+          </tr>
+          <tr>
+            <td><code>endDate</code></td>
+            <td><code>Date | null</code></td>
+            <td><code>null</code></td>
+            <td>End of the range.</td>
+          </tr>
+          <tr>
+            <td><code>label</code></td>
+            <td><code>string</code></td>
+            <td><code>'Date range'</code></td>
+            <td>Label above the field.</td>
+          </tr>
+          <tr>
+            <td><code>presets</code></td>
+            <td><code>TilesmithDateRangePreset[]</code></td>
+            <td><code>[]</code></td>
+            <td>
+              Quick ranges, shown behind a menu button beside the field. Empty hides the button
+              entirely. Pass <code>TILESMITH_DEFAULT_DATE_PRESETS</code> for the usual set.
+            </td>
+          </tr>
+          <tr>
+            <td><code>minDate</code> / <code>maxDate</code></td>
+            <td><code>Date | null</code></td>
+            <td><code>null</code></td>
+            <td>Bounds for the calendar; a typed date outside them is refused, and a quick range is cut to them.</td>
+          </tr>
+          <tr>
+            <td><code>showClear</code></td>
+            <td><code>boolean</code></td>
+            <td><code>true</code></td>
+            <td>Shows the clear button once either end is set.</td>
+          </tr>
+          <tr>
+            <td><code>disabled</code></td>
+            <td><code>boolean</code></td>
+            <td><code>false</code></td>
+            <td>Disables the inputs, the calendar and the presets menu.</td>
+          </tr>
+          <tr>
+            <td>
+              <code>startPlaceholder</code> / <code>endPlaceholder</code> /
+              <code>clearTooltip</code> / <code>presetsTooltip</code>
+            </td>
+            <td><code>string</code></td>
+            <td>English defaults</td>
+            <td>The texts of the field — with <code>labels</code>, the hook for i18n.</td>
+          </tr>
+          <tr>
+            <td><code>labels</code></td>
+            <td><code>TilesmithDateRangeLabels</code></td>
+            <td>English defaults</td>
+            <td>
+              The texts of the calendar: <code>openCalendar</code>, <code>previousMonth</code>,
+              <code>nextMonth</code>, <code>previousYear</code>, <code>nextYear</code>,
+              and the errors shown under the field: <code>invalidDate</code>, <code>endBeforeStart</code>,
+              <code>dateTooEarly</code>, <code>dateTooLate</code>.
+            </td>
+          </tr>
+          <tr>
+            <td><code>locale</code></td>
+            <td><code>string</code></td>
+            <td><code>LOCALE_ID</code></td>
+            <td>Another locale for this field only, e.g. <code>'fr-FR'</code>.</td>
+          </tr>
+          <tr>
+            <td><code>hint</code></td>
+            <td><code>string</code></td>
+            <td><code>''</code></td>
+            <td>One line of help under the field.</td>
+          </tr>
+          <tr>
+            <td><code>error</code></td>
+            <td><code>string</code></td>
+            <td><code>''</code></td>
+            <td>What is wrong, in place of the hint. The field is marked invalid as long as it is not empty.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Outputs</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Output</th>
+            <th>Payload</th>
+            <th>Fires when</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>rangeChange</code></td>
+            <td><code>&#123; startDate: Date | null; endDate: Date | null &#125;</code></td>
+            <td>
+              Either end changes, the clear button is pressed, or a preset is picked. Always carries
+              <em>both</em> ends, so you can store the whole range in one go. The first day picked in
+              the calendar emits with a <code>null</code> end, the second completes the range.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Types</h3>
+    <div class="code-example">
+      <pre><code>interface TilesmithDateRangeChangeEvent &#123;
+  startDate: Date | null;
+  endDate: Date | null;
+&#125;
+
+interface TilesmithDateRangePreset &#123;
+  label: string;
+  // A function, not a value: "last 7 days" computed once at definition time
+  // would drift as the app stays open, so it is evaluated on click.
+  range: () =&gt; TilesmithDateRangeChangeEvent;
+&#125;
+
+// Today · Last 7 days · Last 30 days · This month · Last month
+const TILESMITH_DEFAULT_DATE_PRESETS: TilesmithDateRangePreset[];</code></pre>
+    </div>
+
+    <h3>Usage</h3>
+    <div class="code-example">
+      <h3>Component</h3>
+      <pre><code>import &#123; Component, signal &#125; from '@angular/core';
+import &#123;
+  TilesmithDateRangeComponent,
+  TilesmithDateRangeChangeEvent,
+  TILESMITH_DEFAULT_DATE_PRESETS,
+&#125; from 'ngx-tilesmith';
+
+&#64;Component(&#123;
+  selector: 'app-report-filters',
+  imports: [TilesmithDateRangeComponent],
+  templateUrl: './report-filters.component.html',
+&#125;)
+export class ReportFiltersComponent &#123;
+  readonly presets = TILESMITH_DEFAULT_DATE_PRESETS;
+  readonly from = signal&lt;Date | null&gt;(null);
+  readonly to = signal&lt;Date | null&gt;(null);
+
+  // One handler for both ends — the payload always carries the whole range.
+  onRange(range: TilesmithDateRangeChangeEvent) &#123;
+    this.from.set(range.startDate);
+    this.to.set(range.endDate);
+    this.reload();
+  &#125;
+&#125;</code></pre>
+    </div>
+
+    <div class="code-example">
+      <h3>Template</h3>
+      <pre><code>&lt;ngx-tilesmith-date-range
+  label="Ordered"
+  [startDate]="from()"
+  [endDate]="to()"
+  [presets]="presets"
+  [maxDate]="today"
+  (rangeChange)="onRange($event)"&gt;
+&lt;/ngx-tilesmith-date-range&gt;</code></pre>
+    </div>
+
+    <div class="code-example">
+      <h3>Your own presets</h3>
+      <pre><code>readonly presets: TilesmithDateRangePreset[] = [
+  &#123; label: 'This quarter', range: () =&gt; &#123;
+      const now = new Date();
+      const q = Math.floor(now.getMonth() / 3) * 3;
+      return &#123; startDate: new Date(now.getFullYear(), q, 1), endDate: now &#125;;
+  &#125; &#125;,
+];</code></pre>
+    </div>
+
+    <h3>Notes</h3>
+    <ul>
+      <li>
+        The presets sit in a menu beside the field, not inside the picker panel. Projecting actions
+        into the picker switches it to explicit apply/cancel, which would change how picking a date
+        behaves.
+      </li>
+      <li>
+        Because the value is controlled, forgetting to write <code>rangeChange</code> back means the
+        field looks frozen. That is the usual first-run surprise.
+      </li>
+      <li>Width: <code>--ngx-tilesmith-dr-min-width</code> (220px), set on the element.</li>
+      <li>
+        <code>ngx-tilesmith-grid</code> renders this component — <code>dateRangeLabel</code>,
+        <code>labels.startDatePlaceholder</code>, <code>labels.clearDateTooltip</code> and the new
+        <code>dateRangePresets</code> all feed into it.
+      </li>
+    </ul>
+
+    <h2>Empty state — API reference</h2>
+    <p>
+      Import <code>TilesmithEmptyStateComponent</code> and use the
+      <code>ngx-tilesmith-empty-state</code> selector.
+    </p>
+
+    <h3>Inputs</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Input</th>
+            <th>Type</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>title</code> <em>(required)</em></td>
+            <td><code>string</code></td>
+            <td>—</td>
+            <td>
+              What happened, as a statement. "No invoices match this search" says more than
+              "No results".
+            </td>
+          </tr>
+          <tr>
+            <td><code>message</code></td>
+            <td><code>string</code></td>
+            <td><code>''</code></td>
+            <td>One sentence on why it is empty and what would change that.</td>
+          </tr>
+          <tr>
+            <td><code>icon</code></td>
+            <td><code>string</code></td>
+            <td><code>'inbox'</code></td>
+            <td>
+              Icon name, shown on a coloured tile. Pass <code>''</code> for none. Match it to
+              the cause — <code>search_off</code> for a search, <code>event_busy</code> for a date
+              range.
+            </td>
+          </tr>
+          <tr>
+            <td><code>actionLabel</code></td>
+            <td><code>string</code></td>
+            <td><code>''</code></td>
+            <td>Renders the action button when set. Leave empty for a purely informative state.</td>
+          </tr>
+          <tr>
+            <td><code>actionIcon</code></td>
+            <td><code>string</code></td>
+            <td><code>''</code></td>
+            <td>Optional icon inside that button.</td>
+          </tr>
+          <tr>
+            <td><code>compact</code></td>
+            <td><code>boolean</code></td>
+            <td><code>false</code></td>
+            <td>
+              Tighter spacing and a smaller icon, for an empty state inside a table or a card rather
+              than filling a page.
+            </td>
+          </tr>
+          <tr>
+            <td><code>pattern</code></td>
+            <td><code>boolean</code></td>
+            <td><code>false</code></td>
+            <td>A few tiles of the pattern in place of the icon, for a page that is empty as a whole.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Outputs</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Output</th>
+            <th>Payload</th>
+            <th>Fires when</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>action</code></td>
+            <td><code>void</code></td>
+            <td>The action button is pressed.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Usage</h3>
+    <div class="code-example">
+      <h3>The common case</h3>
+      <pre><code>&#64;if (results().length) &#123;
+  &lt;!-- … --&gt;
+&#125; &#64;else &#123;
+  &lt;ngx-tilesmith-empty-state
+    icon="search_off"
+    title="No invoices match this search"
+    message="Try a shorter term, or clear the date range."
+    actionLabel="Clear filters"
+    actionIcon="clear"
+    (action)="resetFilters()" /&gt;
+&#125;</code></pre>
+    </div>
+
+    <div class="code-example">
+      <h3>More than one action — project your own</h3>
+      <pre><code>&lt;ngx-tilesmith-empty-state
+  icon="folder_open"
+  title="No projects yet"
+  message="Create one from scratch, or import an existing export."&gt;
+
+  &lt;!-- projected content replaces the built-in button --&gt;
+  &lt;button ngxTilesmithButton (click)="create()"&gt;New project&lt;/button&gt;
+  &lt;button ngxTilesmithButton="outline" (click)="import()"&gt;Import&lt;/button&gt;
+&lt;/ngx-tilesmith-empty-state&gt;</code></pre>
+    </div>
+
+    <h3>Notes</h3>
+    <ul>
+      <li>
+        <code>role="status"</code>, not <code>alert</code>: an empty result is worth announcing once
+        the list settles, not worth interrupting whatever is being read.
+      </li>
+      <li>
+        Distinguish "nothing yet" from "nothing matches". The first wants a create action, the
+        second wants a way back to a wider set — different icon, different wording, different
+        button.
+      </li>
+      <li>
+        <code>ngx-tilesmith-grid</code> renders this for its no-data row. <code>noDataText</code> becomes
+        the title; <code>noDataIcon</code>, <code>noDataMessage</code> and
+        <code>noDataActionLabel</code> (with the <code>noDataAction</code> output) are new and
+        optional.
+      </li>
+      <li>
+        Spacing hooks: <code>--ngx-tilesmith-empty-padding</code>,
+        <code>--ngx-tilesmith-empty-icon-size</code>, <code>--ngx-tilesmith-empty-icon-box</code>.
+      </li>
+    </ul>
+  </div>
+</section>

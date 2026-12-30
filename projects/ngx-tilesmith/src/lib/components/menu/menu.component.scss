@@ -1,0 +1,56 @@
+@use '../../styles/tilesmith' as ts;
+
+:host {
+  @include ts.tokens;
+  @include ts.panel;
+  --ngx-tilesmith-icon-size: 18px;
+
+  display: block;
+  min-width: 160px;
+  max-height: min(70vh, 480px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: 0;
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+// The items are the caller's own buttons and links, projected here.
+:host ::ng-deep :is([cdkMenuItem], [cdkMenuItemRadio]) {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--_field);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--_primary);
+    outline-offset: -2px;
+  }
+
+  &.is-active {
+    background-color: var(--_selected);
+    font-weight: 600;
+  }
+
+  &[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}

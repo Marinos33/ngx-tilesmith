@@ -1,0 +1,34 @@
+.sl-demo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  align-items: start;
+  max-width: 640px;
+}
+
+.sl-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  margin: 24px 0 0;
+  padding-top: 16px;
+  border-top: 2px solid var(--ngx-tilesmith-field);
+
+  dt {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ngx-tilesmith-muted);
+  }
+
+  dd {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+    color: var(--ngx-tilesmith-ink);
+  }
+}
+
+.demo-controls {
+  margin-top: 16px;
+}

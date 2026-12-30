@@ -1,0 +1,410 @@
+<section id="select-lookup-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Select Lookup</h1>
+    <p class="section-description">
+      A single-choice select over a host-provided list, usable as a form control, with an
+      optional in-panel search and a loading state.
+    </p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Select lookup feature highlights">
+    <li>In-panel search</li>
+    <li>Key or function accessors</li>
+    <li>Reactive forms</li>
+    <li>Loading &amp; empty states</li>
+    <li>Keyboard &amp; screen reader support</li>
+  </ul>
+
+  <div class="demo-card">
+    <h2>Live Demo</h2>
+    <p class="demo-card-description">
+      Open the contacts field and type: the search sits in the panel header, and the selected
+      entry stays listed even once it no longer matches. The sectors field is bound to a
+      <code>FormControl</code> to show the component still works as a form control.
+    </p>
+
+    <div class="sl-demo-grid">
+      <ngx-tilesmith-select-lookup
+        label="Contact"
+        [items]="contacts()"
+        valueKey="id"
+        [displayKey]="contactLabel"
+        [searchable]="true"
+        searchPlaceholder="Search contacts…"
+        [loading]="isLoading()"
+        noneLabel="-- No contact --"
+        (selectionChange)="onContactChange($event)"
+        (selectedItem)="onContactItem($event)"
+      />
+
+      <ngx-tilesmith-select-lookup
+        label="Sector"
+        [items]="sectors()"
+        valueKey="code"
+        displayKey="label"
+        [allowNone]="false"
+        [formControl]="sectorControl"
+      />
+    </div>
+
+    <div class="demo-controls">
+      <div class="control-buttons">
+        <button type="button" class="demo-button" (click)="toggleLoading()">
+          {{ isLoading() ? 'Stop loading' : 'Simulate loading' }}
+        </button>
+        <button type="button" class="demo-button" (click)="toggleDisabled()">
+          {{ sectorControl.disabled ? 'Enable sector' : 'Disable sector' }}
+        </button>
+      </div>
+    </div>
+
+    <dl class="sl-readout">
+      <div>
+        <dt>Last event</dt>
+        <dd>{{ lastEvent() }}</dd>
+      </div>
+      <div>
+        <dt>Selected item</dt>
+        <dd>{{ selectedContact()?.name ?? '—' }}</dd>
+      </div>
+      <div>
+        <dt>Sector control</dt>
+        <dd>{{ sectorControl.value ?? 'null' }}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="demo-card">
+    <h2>Usage</h2>
+
+    <div class="code-example">
+      <h3>With search</h3>
+      <pre><code>&lt;ngx-tilesmith-select-lookup
+  label="Contact"
+  [items]="contacts()"
+  valueKey="id"
+  [displayKey]="contactLabel"
+  [searchable]="true"
+  (selectedItem)="onItem($event)"&gt;
+&lt;/ngx-tilesmith-select-lookup&gt;</code></pre>
+    </div>
+
+    <div class="code-example">
+      <h3>As a form control</h3>
+      <pre><code>&lt;ngx-tilesmith-select-lookup
+  label="Sector"
+  [items]="sectors()"
+  valueKey="code"
+  displayKey="label"
+  [allowNone]="false"
+  [formControl]="sectorControl"&gt;
+&lt;/ngx-tilesmith-select-lookup&gt;</code></pre>
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <h2>Clear button — <code>showClear</code> / <code>clear</code></h2>
+    <div class="sl-demo-grid">
+      <ngx-tilesmith-select-lookup
+        label="Sector (clearable)"
+        [items]="sectors()"
+        valueKey="code"
+        displayKey="label"
+        [allowNone]="false"
+        [showClear]="true"
+        [initialValue]="'fin'"
+        (clear)="clearCount.set(clearCount() + 1)"
+      />
+    </div>
+    <p class="demo-card-description">
+      clear events: <strong id="clear-count">{{ clearCount() }}</strong>
+    </p>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>API reference</h2>
+    <p>
+      Import <code>TilesmithSelectLookupComponent</code> from <code>ngx-tilesmith</code> and use the
+      <code>ngx-tilesmith-select-lookup</code> selector. The component is generic over your item type and
+      implements <code>ControlValueAccessor</code>, so it works with
+      <code>[(ngModel)]</code>, <code>[formControl]</code> and <code>formControlName</code>.
+    </p>
+
+    <h3>Inputs</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Input</th>
+            <th>Type</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>items</code></td>
+            <td><code>T[]</code></td>
+            <td><code>[]</code></td>
+            <td>
+              The list to choose from. The component never fetches anything — pass whatever you have
+              loaded, and update the input when it changes.
+            </td>
+          </tr>
+          <tr>
+            <td><code>valueKey</code> <em>(required)</em></td>
+            <td><code>keyof T | ((item: T) =&gt; unknown)</code></td>
+            <td>—</td>
+            <td>
+              How to read an item's value. A property name for the common case, or a function when
+              the value has to be derived or coerced.
+            </td>
+          </tr>
+          <tr>
+            <td><code>displayKey</code> <em>(required)</em></td>
+            <td><code>keyof T | ((item: T) =&gt; string)</code></td>
+            <td>—</td>
+            <td>
+              How to read an item's label. Use a function to compose several fields, e.g.
+              <code>u =&gt; `$&#123;u.name&#125; — $&#123;u.company&#125;`</code>. The search matches
+              against this composed label.
+            </td>
+          </tr>
+          <tr>
+            <td><code>label</code></td>
+            <td><code>string</code></td>
+            <td><code>''</code></td>
+            <td>Floating field label, and the field's accessible name.</td>
+          </tr>
+          <tr>
+            <td><code>searchable</code></td>
+            <td><code>boolean</code></td>
+            <td><code>false</code></td>
+            <td>
+              Adds a search field to the panel header and filters as you type. Worth turning on past
+              roughly a dozen entries.
+            </td>
+          </tr>
+          <tr>
+            <td><code>searchPlaceholder</code></td>
+            <td><code>string</code></td>
+            <td><code>'Search…'</code></td>
+            <td>Placeholder and accessible name of the search field.</td>
+          </tr>
+          <tr>
+            <td><code>emptyText</code></td>
+            <td><code>string</code></td>
+            <td><code>'No matching options'</code></td>
+            <td>Shown in the panel when a search matches nothing.</td>
+          </tr>
+          <tr>
+            <td><code>allowNone</code></td>
+            <td><code>boolean</code></td>
+            <td><code>true</code></td>
+            <td>
+              Adds an option that sets the value back to <code>null</code>. Turn it off for a field
+              that must always hold a value.
+            </td>
+          </tr>
+          <tr>
+            <td><code>noneLabel</code></td>
+            <td><code>string</code></td>
+            <td><code>'-- None --'</code></td>
+            <td>Label of that option.</td>
+          </tr>
+          <tr>
+            <td><code>loading</code></td>
+            <td><code>boolean</code></td>
+            <td><code>false</code></td>
+            <td>
+              Shows a spinner row at the top of the panel. It does not disable the field — options
+              already loaded stay selectable.
+            </td>
+          </tr>
+          <tr>
+            <td><code>initialValue</code></td>
+            <td><code>unknown</code></td>
+            <td><code>null</code></td>
+            <td>
+              Value applied once on init. Only for the non-form case — with a form control, the
+              control's value wins.
+            </td>
+          </tr>
+          <tr>
+            <td><code>disabledInput</code></td>
+            <td><code>boolean</code></td>
+            <td><code>false</code></td>
+            <td>
+              Disables the field. Independent of the form control's own disabled state — either one
+              disables it.
+            </td>
+          </tr>
+          <tr>
+            <td><code>required</code></td>
+            <td><code>boolean</code></td>
+            <td><code>false</code></td>
+            <td>Marks the field required (the asterisk and the ARIA attribute only).</td>
+          </tr>
+          <tr>
+            <td><code>showClear</code></td>
+            <td><code>boolean</code></td>
+            <td><code>false</code></td>
+            <td>Shows a clear button while a value is selected. Not the same as <code>allowNone</code>, which adds a row to the list.</td>
+          </tr>
+          <tr>
+            <td><code>clearLabel</code></td>
+            <td><code>string</code></td>
+            <td><code>'Clear'</code></td>
+            <td>Accessible label of the clear button.</td>
+          </tr>
+          <tr>
+            <td><code>hint</code></td>
+            <td><code>string</code></td>
+            <td><code>''</code></td>
+            <td>One line of help under the field.</td>
+          </tr>
+          <tr>
+            <td><code>error</code></td>
+            <td><code>string</code></td>
+            <td><code>''</code></td>
+            <td>What is wrong, in place of the hint. The field is marked invalid as long as it is not empty.</td>
+          </tr>
+          <tr>
+            <td><code>labels</code></td>
+            <td><code>TilesmithSelectLookupLabels</code></td>
+            <td><code>&#123;&#125;</code></td>
+            <td>The texts without an input of their own: <code>clearSearch</code> and <code>loading</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Outputs</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Output</th>
+            <th>Payload</th>
+            <th>Fires when</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>selectionChange</code></td>
+            <td><code>unknown</code></td>
+            <td>
+              The selected value changes — the value produced by <code>valueKey</code>, or
+              <code>null</code> for the none option. Not emitted when the value is set
+              programmatically.
+            </td>
+          </tr>
+          <tr>
+            <td><code>selectedItem</code></td>
+            <td><code>T | null</code></td>
+            <td>
+              Same moment, but carrying the whole item — so you don't have to look it up in
+              <code>items</code> yourself.
+            </td>
+          </tr>
+          <tr>
+            <td><code>clear</code></td>
+            <td><code>void</code></td>
+            <td>The clear button is pressed. Fires after <code>selectionChange(null)</code> and <code>selectedItem(null)</code>; the form control is set to <code>null</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Full example</h3>
+    <div class="code-example">
+      <h3>Component</h3>
+      <pre><code>import &#123; Component, signal &#125; from '@angular/core';
+import &#123; FormControl, ReactiveFormsModule &#125; from '@angular/forms';
+import &#123; TilesmithSelectLookupComponent &#125; from 'ngx-tilesmith';
+
+interface Contact &#123; id: number; name: string; company: string; &#125;
+
+&#64;Component(&#123;
+  selector: 'app-order-form',
+  imports: [TilesmithSelectLookupComponent, ReactiveFormsModule],
+  templateUrl: './order-form.component.html',
+&#125;)
+export class OrderFormComponent &#123;
+  readonly contacts = signal&lt;Contact[]&gt;([]);
+  readonly loading = signal(false);
+
+  // Reactive form usage — the component is a ControlValueAccessor.
+  readonly contactControl = new FormControl&lt;number | null&gt;(null);
+
+  // A function displayKey composes the label; the search matches this string.
+  readonly contactLabel = (c: Contact) =&gt; `$&#123;c.name&#125; — $&#123;c.company&#125;`;
+
+  ngOnInit() &#123;
+    this.loading.set(true);
+    this.api.getContacts().subscribe(list =&gt; &#123;
+      this.contacts.set(list);
+      this.loading.set(false);
+    &#125;);
+  &#125;
+
+  onContactPicked(contact: Contact | null) &#123;
+    // full object, no lookup needed
+    this.company.set(contact?.company ?? '');
+  &#125;
+&#125;</code></pre>
+    </div>
+
+    <div class="code-example">
+      <h3>Template — with a form control</h3>
+      <pre><code>&lt;ngx-tilesmith-select-lookup
+  label="Contact"
+  [items]="contacts()"
+  valueKey="id"
+  [displayKey]="contactLabel"
+  [searchable]="true"
+  searchPlaceholder="Search contacts…"
+  [loading]="loading()"
+  [formControl]="contactControl"
+  (selectedItem)="onContactPicked($event)"&gt;
+&lt;/ngx-tilesmith-select-lookup&gt;</code></pre>
+    </div>
+
+    <div class="code-example">
+      <h3>Template — without a form, outputs only</h3>
+      <pre><code>&lt;ngx-tilesmith-select-lookup
+  label="Sector"
+  [items]="sectors()"
+  valueKey="code"
+  displayKey="label"
+  [allowNone]="false"
+  [initialValue]="'tec'"
+  (selectionChange)="sector.set($event)"&gt;
+&lt;/ngx-tilesmith-select-lookup&gt;</code></pre>
+    </div>
+
+    <h3>Notes</h3>
+    <ul>
+      <li>
+        With a search active, the selected entry stays in the list even when it no longer matches —
+        otherwise the field's own text would disappear while the panel is open.
+      </li>
+      <li>
+        The search term is cleared every time the panel opens and closes, so reopening always starts
+        from the full list.
+      </li>
+      <li>
+        Keyboard: the search field takes focus on open, typing filters, the arrows move through the
+        options, Escape closes.
+      </li>
+      <li>
+        Panel height: <code>--ngx-tilesmith-sl-panel-max-height</code> (340px), on the element or
+        above it. Theming: see the variables listed in the Multi-Select section.
+      </li>
+      <li>
+        Validation messages are the form's job — the component renders no
+        error text of its own.
+      </li>
+    </ul>
+  </div>
+</section>

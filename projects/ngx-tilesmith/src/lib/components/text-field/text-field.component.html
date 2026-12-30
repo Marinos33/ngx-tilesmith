@@ -1,0 +1,55 @@
+@if (label()) {
+  <label class="tf-label" [attr.for]="controlId">
+    {{ label() }}
+    @if (required()) {
+      <span class="tf-required" aria-hidden="true">*</span>
+    }
+  </label>
+}
+
+<div class="tf-box" [class.is-invalid]="error()" [class.is-disabled]="isDisabled()" [class.is-multiline]="multiline()">
+  @if (icon()) {
+    <ngx-tilesmith-icon class="tf-icon" [name]="icon()" />
+  }
+  @if (multiline()) {
+    <textarea
+      #control
+      [rows]="rows()"
+      class="tf-input"
+      [id]="controlId"
+      [value]="value()"
+      [placeholder]="placeholder()"
+      [disabled]="isDisabled()"
+      [readOnly]="readonly()"
+      [required]="required()"
+      [attr.maxlength]="maxLength()"
+      [attr.autocomplete]="autocomplete()"
+      [attr.aria-label]="label() ? null : ariaLabel() || placeholder() || null"
+      [attr.aria-invalid]="error() ? true : null"
+      [attr.aria-describedby]="describedBy()"
+      (input)="onInput(control.value)"
+      (blur)="onBlur()"
+    ></textarea>
+  } @else {
+    <input
+      #control
+      [type]="type()"
+      class="tf-input"
+      [id]="controlId"
+      [value]="value()"
+      [placeholder]="placeholder()"
+      [disabled]="isDisabled()"
+      [readOnly]="readonly()"
+      [required]="required()"
+      [attr.maxlength]="maxLength()"
+      [attr.autocomplete]="autocomplete()"
+      [attr.aria-label]="label() ? null : ariaLabel() || placeholder() || null"
+      [attr.aria-invalid]="error() ? true : null"
+      [attr.aria-describedby]="describedBy()"
+      (input)="onInput(control.value)"
+      (blur)="onBlur()"
+    />
+  }
+</div>
+
+<ngx-tilesmith-field-note [noteId]="noteId" [hint]="hint()" [error]="error()" />

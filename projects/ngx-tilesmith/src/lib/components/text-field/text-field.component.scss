@@ -1,0 +1,89 @@
+@use '../../styles/tilesmith' as ts;
+
+// Tilesmith Text Field. Customizable: `--ngx-tilesmith-tf-height` and the shared theme tokens.
+
+:host {
+  @include ts.tokens;
+  display: block;
+  min-width: 0;
+  color: var(--_ink);
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+.tf-label {
+  @include ts.label;
+}
+
+.tf-required {
+  color: var(--_danger);
+}
+
+.tf-box {
+  @include ts.field-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--ngx-tilesmith-tf-height, var(--ngx-tilesmith-field-height, 44px));
+  padding: 0 12px;
+  font-size: 0.9375rem;
+  transition: border-radius 0.18s ease;
+
+  &:hover:not(.is-disabled) {
+    border-radius: var(--_radius-field-hover);
+  }
+
+  &:has(.tf-input:focus-visible) {
+    outline: 2px solid var(--_primary);
+    outline-offset: -2px;
+  }
+
+  &.is-multiline {
+    align-items: start;
+    height: auto;
+    padding: 0 0 0 12px;
+  }
+
+  &.is-invalid {
+    border-color: var(--_danger);
+  }
+
+  &.is-disabled {
+    opacity: 0.5;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.tf-input {
+  @include ts.bare-input;
+  flex: 1;
+  align-self: stretch;
+  // Safari zooms into a field whose text is smaller than this on a phone.
+  @media (pointer: coarse) {
+    font-size: 1rem;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+textarea.tf-input {
+  min-height: 44px;
+  padding: 10px 12px 10px 0;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.tf-icon {
+  color: var(--_muted);
+
+  .is-multiline & {
+    margin-top: 12px;
+  }
+}

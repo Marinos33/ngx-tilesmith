@@ -1,0 +1,50 @@
+/*
+ * The theme tokens of ngx-tilesmith, with the values the components use on their own.
+ * Optional: the library looks the same without this file. Copy it to change them, or set only
+ * the ones you need, on `:root`, on a section or on a single component.
+ */
+
+:root {
+  /* The light and dark values below follow this. The header's theme switch toggles the class. */
+  color-scheme: light;
+
+  /* Text, and the 2px lines of the components. */
+  --ngx-tilesmith-ink: light-dark(#1d1738, #f3f0ff);
+  --ngx-tilesmith-muted: light-dark(#5d5779, #b9b2d9);
+
+  /* Panels and cards, then fields and hover. */
+  --ngx-tilesmith-surface: light-dark(#ffffff, #1f1840);
+  --ngx-tilesmith-field: light-dark(#efecf9, #2e2658);
+
+  /* Header bar, table header and toasts. */
+  --ngx-tilesmith-bar: light-dark(#1d1738, #0e0922);
+  --ngx-tilesmith-on-bar: #ffffff;
+
+  --ngx-tilesmith-primary: light-dark(#3b2bd6, #a99fff);
+  --ngx-tilesmith-on-primary: light-dark(#ffffff, #1d1738);
+  --ngx-tilesmith-accent: #ffc93c;
+  --ngx-tilesmith-on-accent: #1d1738;
+  --ngx-tilesmith-selected: light-dark(#e2ddff, #40357a);
+  --ngx-tilesmith-danger: light-dark(#c9361a, #ff8b70);
+  --ngx-tilesmith-on-danger: light-dark(#ffffff, #1d1738);
+
+  /* Whole `border-radius` values: one rounded corner here, `8px` or `0` works as well. */
+  --ngx-tilesmith-radius-field: 0 12px 0 0;
+  --ngx-tilesmith-radius-field-hover: 0 22px 0 0;
+  --ngx-tilesmith-radius-panel: 0 0 34px 0;
+  --ngx-tilesmith-radius-button: 0 0 14px 0;
+  --ngx-tilesmith-radius-button-hover: 0 0 22px 0;
+  --ngx-tilesmith-radius-mark: 0 0 8px 0;
+  --ngx-tilesmith-radius-badge: 0 8px 0 0;
+  --ngx-tilesmith-radius-switch: 0 0 12px 0;
+  --ngx-tilesmith-radius-radio: 100% 0 0 0;
+
+  /* Load the fonts yourself, or leave these out: the components then use the page's own. */
+  --ngx-tilesmith-font: 'Instrument Sans', system-ui, sans-serif;
+  --ngx-tilesmith-font-heading: 'Unbounded', 'Instrument Sans', system-ui, sans-serif;
+  --ngx-tilesmith-font-heading-weight: 600;
+}
+
+:root.dark-theme {
+  color-scheme: dark;
+}

@@ -1,0 +1,41 @@
+<section id="status-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Status</h1>
+    <p class="section-description">A state in one word, with a disc cut in quarters. How much is filled says how far along it is, so it still reads without the colours.</p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Status feature highlights">
+    <li>Readable without colour</li>
+    <li>Four fills</li>
+    <li>Four tones or your own</li>
+  </ul>
+
+  <div class="demo-card">
+    <h2>Live demo</h2>
+    <p class="demo-card-description">Fill and tone are independent.</p>
+    <div class="demo-row">
+      <ngx-tilesmith-status>Paid</ngx-tilesmith-status>
+      <ngx-tilesmith-status fill="half" tone="accent">Pending</ngx-tilesmith-status>
+      <ngx-tilesmith-status fill="quarter" tone="danger">Overdue</ngx-tilesmith-status>
+      <ngx-tilesmith-status fill="empty" tone="neutral">Draft</ngx-tilesmith-status>
+      <ngx-tilesmith-status color="light-dark(#0b6b57, #6fd8c0)">Archived</ngx-tilesmith-status>
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <h2>Usage</h2>
+    <div class="code-example">
+      <pre><code>{{ usage }}</code></pre>
+    </div>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>API reference</h2>
+    <app-api-table heading="Inputs" [rows]="inputs" />
+    <app-api-table heading="CSS variables" [rows]="variables" />
+    <h3>Notes</h3>
+    <ul>
+      <li>The disc is hidden from screen readers, so the text must name the state.</li>
+    </ul>
+  </div>
+</section>

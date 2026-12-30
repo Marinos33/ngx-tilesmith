@@ -1,0 +1,111 @@
+@use '../../styles/tilesmith' as ts;
+
+// Tilesmith Skeleton. Customizable: every `--ngx-tilesmith-sk-*` variable below.
+
+:host {
+  @include ts.tokens;
+  --_sk-bg: var(--ngx-tilesmith-sk-bg, var(--_field));
+  --_sk-highlight: var(--ngx-tilesmith-sk-highlight, color-mix(in srgb, var(--_ink) 7%, transparent));
+  --_sk-duration: var(--ngx-tilesmith-sk-duration, 1.4s);
+  --_sk-radius: var(--ngx-tilesmith-sk-radius, 0);
+  --_sk-height: var(--ngx-tilesmith-sk-height, 14px);
+
+  display: block;
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+:host(.is-circle) {
+  --_sk-radius: var(--ngx-tilesmith-sk-radius, 50%);
+  --_sk-height: var(--ngx-tilesmith-sk-height, 40px);
+}
+
+:host(.is-rect) {
+  --_sk-radius: var(--ngx-tilesmith-sk-radius, var(--_radius-panel));
+  --_sk-height: var(--ngx-tilesmith-sk-height, 80px);
+}
+
+.sk-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.sk-bar {
+  display: block;
+  width: 100%;
+  height: var(--_sk-height);
+  border-radius: var(--_sk-radius);
+  background-color: var(--_sk-bg);
+  // A bar is a placeholder, never a container — nothing inside it should
+  // stretch it, and a flex parent should not squash it either.
+  flex-shrink: 0;
+}
+
+// A circle is square unless told otherwise, so `height` alone is enough.
+:host(.is-circle) .sk-bar {
+  width: var(--_sk-height);
+  aspect-ratio: 1;
+}
+
+// --- Animation ---
+// Shimmer moves a highlight across the bar; pulse just breathes. Both use a `::after` overlay, so a
+// caller overriding `--ngx-tilesmith-sk-bg` keeps the effect.
+
+:host(.anim-shimmer) .sk-bar,
+:host(.anim-pulse) .sk-bar {
+  position: relative;
+  overflow: hidden;
+}
+
+:host(.anim-shimmer) .sk-bar::after,
+:host(.anim-pulse) .sk-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+:host(.anim-shimmer) .sk-bar::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--_sk-highlight) 50%,
+    transparent 100%
+  );
+  // Starts off the left edge and travels past the right one.
+  transform: translateX(-100%);
+  animation: sk-shimmer var(--_sk-duration) ease-in-out infinite;
+}
+
+:host(.anim-pulse) .sk-bar::after {
+  background-color: var(--_sk-highlight);
+  animation: sk-pulse var(--_sk-duration) ease-in-out infinite;
+}
+
+@keyframes sk-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes sk-pulse {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+// A placeholder that loops until the data lands is exactly the kind of motion
+// this setting is about. The bars stay — the movement goes.
+@media (prefers-reduced-motion: reduce) {
+  // As specific as the rules above, or they win.
+  :host(.anim-shimmer) .sk-bar::after,
+  :host(.anim-pulse) .sk-bar::after {
+    animation: none;
+  }
+}

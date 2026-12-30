@@ -1,0 +1,38 @@
+<div
+  role="radiogroup"
+  [attr.aria-labelledby]="labelId"
+  [attr.aria-required]="required() || null"
+  [attr.aria-invalid]="error() ? true : null"
+  [attr.aria-describedby]="hint() || error() ? noteId : null"
+>
+  <span class="rg-label" [id]="labelId">
+    {{ label() }}
+    @if (required()) {
+      <span class="rg-required" aria-hidden="true">*</span>
+    }
+  </span>
+
+  <div class="rg-options" [class.is-row]="layout() === 'row'">
+    @for (option of options(); track $index) {
+      <label class="rg-line" [class.is-disabled]="isDisabled() || option.disabled">
+        <input
+          type="radio"
+          class="rg-box"
+          [name]="name"
+          [checked]="option.value === value()"
+          [disabled]="isDisabled() || !!option.disabled"
+          (change)="pick(option)"
+          (blur)="onBlur()"
+        />
+        <span class="rg-text">
+          {{ option.label }}
+          @if (option.description) {
+            <span class="rg-description">{{ option.description }}</span>
+          }
+        </span>
+      </label>
+    }
+  </div>
+</div>
+
+<ngx-tilesmith-field-note [noteId]="noteId" [hint]="hint()" [error]="error()" />

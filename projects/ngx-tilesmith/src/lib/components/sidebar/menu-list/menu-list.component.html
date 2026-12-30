@@ -1,0 +1,86 @@
+<ul class="menu-list" [class.rail]="railCollapsed()" [class.is-nested]="depth() > 0" role="list">
+  @for (item of visibleItems(); track trackByFn($index, item)) {
+    <li>
+      @if (!hasChildren(item)) {
+        <a
+          class="menu-row"
+          [class.is-active]="isActive(item)"
+          [class.is-disabled]="item.disabled"
+          [routerLink]="!item.disabled && item.link ? item.link : null"
+          [queryParams]="item.queryParams ?? null"
+          [attr.role]="item.link ? null : 'button'"
+          [attr.aria-current]="isActive(item) ? 'page' : null"
+          [attr.aria-disabled]="item.disabled || null"
+          [attr.aria-label]="railLabel(item)"
+          [attr.tabindex]="item.disabled ? -1 : 0"
+          [ngxTilesmithTooltip]="!item.disabled && (railCollapsed() || showTooltips()) ? item.name : ''"
+          ngxTilesmithTooltipPosition="right"
+          (click)="onActivate(item, $event)"
+          (keydown.enter)="onRowKeydown(item, $event)"
+          (keydown.space)="onRowKeydown(item, $event)"
+        >
+          @if (listHasIcons()) {
+            <span class="menu-row-icon" aria-hidden="true">
+              @if (item.icon) {
+                <ngx-tilesmith-icon [name]="item.icon" />
+              }
+            </span>
+          }
+          <span class="menu-row-label" [attr.title]="truncateItemTitle() ? item.name : null">{{ item.name }}</span>
+          @if (item.badge !== undefined) {
+            <span class="menu-row-badge">{{ item.badge }}</span>
+          }
+          @if (listHasGroups()) {
+            <span class="menu-row-chevron-slot" aria-hidden="true"></span>
+          }
+        </a>
+      } @else {
+        <button
+          type="button"
+          class="menu-row menu-row-group"
+          [class.is-disabled]="item.disabled"
+          [class.is-open]="isExpanded(item) && !railCollapsed()"
+          [disabled]="item.disabled"
+          [attr.aria-expanded]="isExpanded(item) && !railCollapsed()"
+          [attr.aria-controls]="groupDomId(item)"
+          [attr.aria-label]="railLabel(item)"
+          [ngxTilesmithTooltip]="railCollapsed() ? item.name : ''"
+          ngxTilesmithTooltipPosition="right"
+          (click)="onGroupToggle(item)"
+        >
+          @if (listHasIcons()) {
+            <span class="menu-row-icon" aria-hidden="true">
+              @if (item.icon) {
+                <ngx-tilesmith-icon [name]="item.icon" />
+              }
+            </span>
+          }
+          <span class="menu-row-label" [attr.title]="truncateItemTitle() ? item.name : null">{{ item.name }}</span>
+          @if (item.badge !== undefined) {
+            <span class="menu-row-badge">{{ item.badge }}</span>
+          }
+          <ngx-tilesmith-icon class="menu-row-chevron" [class.is-open]="isExpanded(item)" name="expand_more" />
+        </button>
+
+        <div
+          class="menu-collapse"
+          [class.is-open]="isExpanded(item) && !railCollapsed()"
+          [id]="groupDomId(item)"
+        >
+          <div class="menu-collapse-inner">
+            <ngx-tilesmith-menu-list
+              [items]="item.subItems!"
+              [depth]="depth() + 1"
+              [railCollapsed]="railCollapsed()"
+              [searchTerm]="childSearchTerm(item)"
+              [showTooltips]="showTooltips()"
+              [truncateItemTitle]="truncateItemTitle()"
+              (itemActivated)="itemActivated.emit($event)"
+              (railExpandRequested)="railExpandRequested.emit($event)"
+            />
+          </div>
+        </div>
+      }
+    </li>
+  }
+</ul>

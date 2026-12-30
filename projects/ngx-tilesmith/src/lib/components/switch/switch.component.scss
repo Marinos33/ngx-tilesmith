@@ -1,0 +1,105 @@
+@use '../../styles/tilesmith' as ts;
+
+// Tilesmith Switch. Customizable: `--ngx-tilesmith-radius-switch`, `--ngx-tilesmith-switch-thumb` and the shared theme tokens.
+
+:host {
+  @include ts.tokens;
+  display: block;
+  color: var(--_ink);
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+.sw-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 40px;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  cursor: pointer;
+
+  &.is-disabled {
+    cursor: not-allowed;
+  }
+
+  &.is-disabled .sw-text {
+    opacity: 0.5;
+  }
+}
+
+.sw-text:empty {
+  display: none;
+}
+
+.sw-box {
+  appearance: none;
+  box-sizing: border-box;
+  position: relative;
+  flex-shrink: 0;
+  width: 46px;
+  height: 24px;
+  margin: 0;
+  border: 2px solid var(--_ink);
+  background: none;
+  cursor: pointer;
+  transition: border-radius 0.18s ease, background-color 0.18s ease;
+
+  // The tile that slides.
+  &::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    background-color: var(--_ink);
+    transition: transform 0.18s ease, border-radius 0.18s ease;
+  }
+
+  &:checked {
+    border-color: var(--_primary);
+    border-radius: var(--ngx-tilesmith-radius-switch, 0 0 12px 0);
+    background-color: var(--_primary);
+
+    &::before {
+      transform: translateX(22px);
+      border-radius: var(--ngx-tilesmith-radius-switch, 0 0 7px 0);
+      background-color: var(--ngx-tilesmith-switch-thumb, light-dark(var(--_accent), var(--_on-primary)));
+    }
+  }
+
+  &:focus-visible {
+    @include ts.focus-ring(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  // Forced colours drop the backgrounds: hand the switch back to the browser.
+  @media (forced-colors: active) {
+    appearance: auto;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &::before {
+      transition: none;
+    }
+  }
+}
+
+.sw-note {
+  display: block;
+  margin: -6px 0 0 56px;
+}

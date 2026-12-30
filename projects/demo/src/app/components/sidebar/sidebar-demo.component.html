@@ -1,0 +1,490 @@
+<section id="sidebar-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Sidebar</h1>
+    <p class="section-description">
+      Router-aware navigation: groups nested to any depth, search, a mobile overlay and a
+      collapsible icon rail. It never mutates the items you pass in.
+    </p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Sidebar feature highlights">
+    <li>Collapsible icon rail</li>
+    <li>Unlimited nesting</li>
+    <li>Item badges</li>
+    <li>Search</li>
+    <li>Keyboard &amp; screen reader support</li>
+  </ul>
+
+  <div class="demo-card">
+    <h2>Live Demo</h2>
+    <p class="demo-card-description">
+      Click the chevron at the top of the panel to collapse it to an icon-only rail. Try Tab /
+      Shift+Tab to check keyboard focus, and the search icon to filter items.
+    </p>
+
+    <div class="sidebar-demo-wrapper">
+      <ngx-tilesmith-sidebar
+        [menuItems]="menuItems()"
+        title="Demo Navigation"
+        [showSearchIcon]="true"
+        searchPlaceholder="Search menu…"
+        [showTooltips]="true"
+        [collapsible]="true"
+        [headerHeight]="'52px'"
+        [bottomText]="bottomText()"
+        (menuItemClicked)="onMenuItemClick($event)"
+        (searchChanged)="onSearchChange($event)"
+        (collapsedChange)="onCollapsedChange($event)"
+        (activeItemChange)="onActiveItemChange($event)"
+      >
+        <div class="demo-content">
+          <h3>Main Content Area</h3>
+          <p>
+            This is the main content area. Collapse the rail to see icons-only mode — clicking a
+            group icon while collapsed expands the rail back out and opens that group.
+          </p>
+          <p>Badges (see "Users" and "Orders") and disabled items (see "Help") are supported too.</p>
+          <p>
+            Click any item: the demo sets <code>active: true</code> on it (the demo routes don't
+            exist, so router matching can't), and reads it back through
+            <code>(activeItemChange)</code>. Active item:
+            <code>{{ activeItemName() }}</code>
+          </p>
+        </div>
+      </ngx-tilesmith-sidebar>
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <h2>Title link, app-driven search, truncated titles</h2>
+    <p class="demo-card-description">
+      <button type="button" ngxTilesmithButton id="set-search" (click)="externalSearch.set('Report')">Set searchTerm = "Report"</button>
+      searchChanged events: <strong id="search-events">{{ searchEvents() }}</strong>
+    </p>
+    <div class="sidebar-demo-wrapper">
+      <ngx-tilesmith-sidebar
+        [menuItems]="menuItems()"
+        title="Linked title"
+        titleLink="/"
+        [showSearchIcon]="true"
+        [searchTerm]="externalSearch()"
+        [truncateItemTitle]="true"
+        (searchChanged)="searchEvents.set(searchEvents() + 1)"
+      >
+        <div class="demo-content"><h3>Content</h3></div>
+      </ngx-tilesmith-sidebar>
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <h2>Usage</h2>
+    <div class="code-example">
+      <h3>Basic usage</h3>
+      <pre><code>&lt;ngx-tilesmith-sidebar
+  [menuItems]="menuItems"
+  title="My App"
+  [showSearchIcon]="true"
+  [collapsible]="true"
+  (menuItemClicked)="onMenuItemClick($event)"&gt;
+  &lt;router-outlet /&gt;
+&lt;/ngx-tilesmith-sidebar&gt;</code></pre>
+    </div>
+
+    <div class="code-example">
+      <h3>TilesmithMenuItem — with an optional <code>badge</code></h3>
+      <pre><code>const menuItems: TilesmithMenuItem[] = [
+  &#123; name: 'Dashboard', icon: 'dashboard', link: '/dashboard' &#125;,
+  &#123;
+    name: 'Users',
+    icon: 'people',
+    badge: 12,
+    subItems: [
+      &#123; name: 'All Users', link: '/users' &#125;
+    ]
+  &#125;
+];</code></pre>
+    </div>
+
+    <div class="code-example">
+      <h3>Active item — set it, or read it back</h3>
+      <p>
+        By default the sidebar highlights whatever item's <code>link</code> matches the current URL.
+        Set <code>active</code> on an item to decide yourself; read
+        <code>activeItem()</code> or <code>(activeItemChange)</code> to know which item is
+        highlighted.
+      </p>
+      <pre><code>// caller decides — `active` skips router matching entirely
+readonly menu = signal&lt;TilesmithMenuItem[]&gt;([
+  &#123; name: 'Dashboard', icon: 'dashboard', link: '/dashboard', active: true &#125;,
+  &#123; name: 'Orders', icon: 'shopping_cart', link: '/orders' &#125;,
+]);
+
+// set it: always on a NEW array — mutating an item in place leaves the
+// signal unchanged, so the sidebar never recomputes
+select(name: string) &#123;
+  this.menu.update(items =&gt; items.map(i =&gt; (&#123; ...i, active: i.name === name &#125;)));
+&#125;
+
+// read it: the sidebar reports the highlighted item
+onActiveItemChange(item: TilesmithMenuItem | null) &#123;
+  this.currentPage.set(item?.name ?? '');
+&#125;
+
+// or pull it straight off the instance
+sidebar = viewChild.required(TilesmithSidebarComponent);
+// this.sidebar().activeItem()        =&gt; TilesmithMenuItem | null
+// this.sidebar().isItemActive(item)  =&gt; boolean</code></pre>
+    </div>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>API reference</h2>
+    <p>
+      Import <code>TilesmithSidebarComponent</code> from <code>ngx-tilesmith</code> and use the
+      <code>ngx-tilesmith-sidebar</code> selector. It wraps your page: whatever you put between the tags
+      is projected into the content area beside the menu.
+    </p>
+
+    <h3>Inputs</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Input</th>
+            <th>Type</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>menuItems</code> <em>(required)</em></td>
+            <td><code>TilesmithMenuItem[]</code></td>
+            <td>—</td>
+            <td>
+              The navigation tree. Nesting is recursive, so groups can go as deep as you need. The
+              component never writes back to these objects.
+            </td>
+          </tr>
+          <tr>
+            <td><code>title</code> <em>(required)</em></td>
+            <td><code>string</code></td>
+            <td>—</td>
+            <td>
+              Heading in the panel's own header row. Also used as the <code>aria-label</code> of the
+              navigation landmark.
+            </td>
+          </tr>
+          <tr>
+            <td><code>collapsible</code></td>
+            <td><code>boolean</code></td>
+            <td><code>false</code></td>
+            <td>
+              Shows the chevron that shrinks the panel to an icon-only rail. Hidden on mobile, where
+              the panel is an overlay instead.
+            </td>
+          </tr>
+          <tr>
+            <td><code>showSearchIcon</code></td>
+            <td><code>boolean</code></td>
+            <td><code>false</code></td>
+            <td>
+              Shows a search toggle in the header. The filter is applied by the component itself; a
+              parent group stays visible while any of its children match.
+            </td>
+          </tr>
+          <tr>
+            <td><code>searchPlaceholder</code></td>
+            <td><code>string</code></td>
+            <td><code>'Search…'</code></td>
+            <td>Label of the search field.</td>
+          </tr>
+          <tr>
+            <td><code>showBackArrow</code></td>
+            <td><code>boolean</code></td>
+            <td><code>false</code></td>
+            <td>Adds a back button that calls <code>Location.back()</code>.</td>
+          </tr>
+          <tr>
+            <td><code>showTooltips</code></td>
+            <td><code>boolean</code></td>
+            <td><code>false</code></td>
+            <td>
+              Tooltips on every row, not only when collapsed to the rail — useful when labels are
+              long enough to truncate.
+            </td>
+          </tr>
+          <tr>
+            <td><code>mode</code></td>
+            <td><code>'over' | 'side'</code></td>
+            <td><code>'side'</code></td>
+            <td>
+              Desktop behaviour: alongside the content, or over it. Below 768px the component forces
+              <code>'over'</code> regardless. Over the content, the drawer starts open and a choice
+              closes it: bind a button of yours to <code>toggleSidenav()</code>.
+            </td>
+          </tr>
+          <tr>
+            <td><code>bottomText</code></td>
+            <td><code>string</code></td>
+            <td><code>''</code></td>
+            <td>
+              Small footer line — a version number, an environment name. Hidden in rail mode.
+            </td>
+          </tr>
+          <tr>
+            <td><code>headerHeight</code></td>
+            <td><code>string</code></td>
+            <td><code>'60px'</code></td>
+            <td>
+              Height of the panel's header row. Match it to the app bar's
+              <code>headerHeight</code> so the two align.
+            </td>
+          </tr>
+          <tr>
+            <td><code>titleLink</code></td>
+            <td><code>string | null</code></td>
+            <td><code>null</code></td>
+            <td>Turns the title into a link (<code>routerLink</code>).</td>
+          </tr>
+          <tr>
+            <td><code>searchTerm</code></td>
+            <td><code>string</code></td>
+            <td><code>''</code></td>
+            <td>Search term driven by the application. Feeds the internal search; does not emit <code>searchChanged</code>.</td>
+          </tr>
+          <tr>
+            <td><code>truncateItemTitle</code></td>
+            <td><code>boolean</code></td>
+            <td><code>false</code></td>
+            <td>Adds the full entry name as a native tooltip (<code>title</code>) on entry rows.</td>
+          </tr>
+          <tr>
+            <td><code>showMobileToggle</code></td>
+            <td><code>boolean</code></td>
+            <td><code>true</code></td>
+            <td>The floating menu button of the mobile layout. Turn it off when a header already opens the menu through <code>toggleSidenav()</code>.</td>
+          </tr>
+          <tr>
+            <td><code>labels</code></td>
+            <td><code>TilesmithSidebarLabels</code></td>
+            <td><code>&#123;&#125;</code></td>
+            <td>Accessible names of the buttons: <code>back</code>, <code>showSearch</code>, <code>hideSearch</code>, <code>clearSearch</code>, <code>expandMenu</code>, <code>collapseMenu</code>, <code>openMenu</code>, <code>closeMenu</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Outputs</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Output</th>
+            <th>Payload</th>
+            <th>Fires when</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>menuItemClicked</code></td>
+            <td><code>TilesmithMenuItem</code></td>
+            <td>
+              A leaf item is activated. Router navigation from <code>link</code> has already
+              happened; group headers do not fire this.
+            </td>
+          </tr>
+          <tr>
+            <td><code>activeItemChange</code></td>
+            <td><code>TilesmithMenuItem | null</code></td>
+            <td>
+              The highlighted item changes — on navigation, or when you flip an <code>active</code>
+              flag. Fires once with the initial state too. <code>null</code> when nothing matches.
+            </td>
+          </tr>
+          <tr>
+            <td><code>searchChanged</code></td>
+            <td><code>string</code></td>
+            <td>
+              The search term changes, and with <code>''</code> when the search is closed. Filtering
+              is already applied — use this for server-side search or analytics.
+            </td>
+          </tr>
+          <tr>
+            <td><code>searchToggled</code></td>
+            <td><code>boolean</code></td>
+            <td>The search field is shown or hidden.</td>
+          </tr>
+          <tr>
+            <td><code>collapsedChange</code></td>
+            <td><code>boolean</code></td>
+            <td>
+              The rail is collapsed or expanded — including when clicking a group icon in rail mode
+              expands the panel back out.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Public methods</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>toggleSidenav()</code></td>
+            <td>
+              Opens or closes the drawer. This is what an app bar's hamburger button should call —
+              grab the instance with <code>viewChild(TilesmithSidebarComponent)</code>.
+            </td>
+          </tr>
+          <tr>
+            <td><code>toggleCollapsed()</code></td>
+            <td>Collapses to the rail or expands back, same as pressing the chevron.</td>
+          </tr>
+          <tr>
+            <td><code>isSidenavOpen()</code></td>
+            <td>Signal reporting whether the drawer is currently open.</td>
+          </tr>
+          <tr>
+            <td><code>activeItem()</code></td>
+            <td>
+              Signal holding the highlighted <code>TilesmithMenuItem</code>, or <code>null</code>. Deepest
+              match wins, so a matching child is reported rather than its group.
+            </td>
+          </tr>
+          <tr>
+            <td><code>isItemActive(item)</code></td>
+            <td>
+              Whether the sidebar highlights that item — the same test the rows run
+              (<code>forceHighlight</code>, then <code>active</code>, then URL match).
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Types</h3>
+    <div class="code-example">
+      <pre><code>interface TilesmithMenuItem &#123;
+  name: string;                   // label, and the fallback identity
+  id?: string;                    // stable id — set it when two items share a name
+  icon?: string;                  // icon name
+  link?: string;                  // router link
+  queryParams?: Record&lt;string, string&gt;;
+  matchSubPages?: boolean;               // also highlighted on /users/12 for /users
+  action?: () =&gt; void;            // runs on click; with no `link`, navigation is prevented
+  disabled?: boolean;
+  hide?: boolean;                 // excluded from render and from the search filter
+  badge?: string | number;        // small trailing indicator
+  subItems?: TilesmithMenuItem[];        // makes this row a group
+  defaultExpanded?: boolean;      // open this group on load
+  active?: boolean;               // you set it: highlight this item, no router matching
+  forceHighlight?: boolean | (() =&gt; boolean); // same job as `active`, wins over it
+&#125;</code></pre>
+    </div>
+
+    <h3>Full example</h3>
+    <div class="code-example">
+      <h3>Component</h3>
+      <pre><code>import &#123; Component, signal &#125; from '@angular/core';
+import &#123; TilesmithSidebarComponent, TilesmithMenuItem &#125; from 'ngx-tilesmith';
+
+&#64;Component(&#123;
+  selector: 'app-shell',
+  imports: [TilesmithSidebarComponent],
+  templateUrl: './shell.component.html',
+&#125;)
+export class ShellComponent &#123;
+  readonly menu = signal&lt;TilesmithMenuItem[]&gt;([
+    &#123; name: 'Dashboard', icon: 'dashboard', link: '/dashboard' &#125;,
+    &#123;
+      name: 'Catalogue',
+      icon: 'category',
+      defaultExpanded: true,
+      subItems: [
+        &#123; name: 'Products', link: '/catalogue/products', badge: 12 &#125;,
+        &#123; name: 'Collections', link: '/catalogue/collections' &#125;,
+        &#123; name: 'Archive', link: '/catalogue/archive', disabled: true &#125;,
+      ],
+    &#125;,
+    // An item with a filter in the URL: `link` alone is not enough to tell two
+    // routes apart, so pass the params and the active state follows.
+    &#123; name: 'Low stock', icon: 'inventory', link: '/catalogue/products',
+      queryParams: &#123; stock: 'low' &#125; &#125;,
+    // No route — just runs something.
+    &#123; name: 'Export', icon: 'download', action: () =&gt; this.exportAll() &#125;,
+  ]);
+
+  onMenuItemClicked(item: TilesmithMenuItem) &#123;
+    this.analytics.track('nav', item.id ?? item.name);
+  &#125;
+
+  exportAll() &#123; /* … */ &#125;
+&#125;</code></pre>
+    </div>
+
+    <div class="code-example">
+      <h3>Template</h3>
+      <pre><code>&lt;ngx-tilesmith-sidebar
+  [menuItems]="menu()"
+  title="Navigation"
+  [collapsible]="true"
+  [showSearchIcon]="true"
+  searchPlaceholder="Search menu…"
+  bottomText="v21.0.3"
+  headerHeight="60px"
+  (menuItemClicked)="onMenuItemClicked($event)"
+  (collapsedChange)="railCollapsed.set($event)"&gt;
+
+  &lt;!-- everything here is projected into the content area --&gt;
+  &lt;router-outlet /&gt;
+&lt;/ngx-tilesmith-sidebar&gt;</code></pre>
+    </div>
+
+    <h3>Notes</h3>
+    <ul>
+      <li>
+        Expand state lives inside the component, keyed by <code>id ?? name</code>. Give items an
+        <code>id</code> when two groups could share a name.
+      </li>
+      <li>
+        Groups containing the active route are opened automatically, on load and when the user
+        navigates, on top of any marked <code>defaultExpanded</code>.
+      </li>
+      <li>
+        Menus loaded after the first render (fetched items) behave like static ones: their groups
+        open the same way. A group the user has opened or closed by hand is then left alone, so one
+        they closed stays closed.
+        While a search is active, every group still shown is open so its matches are visible.
+      </li>
+      <li>
+        Active detection order: <code>forceHighlight</code>, then <code>active</code>, then
+        <code>link</code>/<code>queryParams</code> against the URL, where parameters the entry does
+        not declare are ignored and the closest entry wins. The component never writes
+        <code>active</code> back onto your items — set it on a new array so the
+        <code>menuItems</code> signal actually changes.
+      </li>
+      <li>
+        The component fills its host box (<code>position: absolute; inset: 0</code>). Under a fixed
+        app bar, offset the host — see this demo's <code>app.scss</code>.
+      </li>
+      <li>
+        Sizing hooks: <code>--ngx-tilesmith-sidebar-width</code> (260px) and
+        <code>--ngx-tilesmith-rail-width</code> (72px), set on the element. The
+        active row: <code>--ngx-tilesmith-selected-bg</code> and
+        <code>--ngx-tilesmith-selected-color</code>.
+      </li>
+      <li>
+        Below 768px the panel becomes an overlay with a floating toggle button in the corner, and
+        selecting an item closes it.
+      </li>
+    </ul>
+  </div>
+</section>

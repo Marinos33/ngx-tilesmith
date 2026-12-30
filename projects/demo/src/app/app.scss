@@ -1,0 +1,46 @@
+// The header is fixed at the top of the viewport, so the sidebar shell has to
+// start below it — otherwise the sidebar's own header row (title, search and
+// rail toggle) sits underneath the toolbar and can't be seen or clicked.
+:host {
+  --app-header-height: 60px;
+
+  display: block;
+}
+
+ngx-tilesmith-sidebar {
+  position: fixed;
+  top: var(--app-header-height);
+  right: 0;
+  bottom: auto;
+  left: 0;
+  height: calc(100dvh - var(--app-header-height));
+}
+
+// Off screen until it takes the focus, as the first tab stop of the page.
+.skip-link {
+  position: fixed;
+  z-index: 1200;
+  top: 8px;
+  left: 8px;
+  padding: 10px 16px;
+  border-radius: 0 0 14px 0;
+  background: var(--ngx-tilesmith-accent);
+  color: var(--ngx-tilesmith-on-accent);
+  font-weight: 600;
+
+  &:not(:focus) {
+    transform: translateY(-200%);
+  }
+}
+
+main {
+  box-sizing: border-box;
+  max-width: 1248px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  outline: none;
+
+  @media (max-width: 600px) {
+    padding: 24px 16px;
+  }
+}

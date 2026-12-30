@@ -1,0 +1,144 @@
+<span class="ms-label" [id]="labelId">{{ label() }}</span>
+
+<div class="ms-group">
+  <div
+    ngCombobox
+    #combobox="ngCombobox"
+    cdkOverlayOrigin
+    #origin="cdkOverlayOrigin"
+    #trigger
+    class="ms-trigger"
+    [class.ms-trigger-open]="isOpen()"
+    [attr.aria-labelledby]="labelId"
+    [attr.title]="selectionTitle() || null"
+    [attr.aria-invalid]="error() ? true : null"
+    [attr.aria-describedby]="hint() || error() ? noteId : null"
+    [disabled]="isDisabled()"
+    [expanded]="isOpen()"
+    (expandedChange)="setOpen($event)"
+  >
+    <!-- Summarises instead of spelling out every value: a long selection used
+         to overflow the trigger and get clipped mid-word. -->
+    <span class="ms-trigger-label" [class.ms-placeholder]="!hasSelection()">{{
+      hasSelection() ? firstSelectedLabel() : placeholder()
+    }}</span>
+    @if (extraSelectedCount() > 0) {
+      <span class="ms-trigger-count">+{{ extraSelectedCount() }}</span>
+    }
+    <ngx-tilesmith-icon class="ms-chevron" name="expand_more" />
+  </div>
+
+  @if (hasSelection() && clearable() && !isDisabled()) {
+    <button
+      type="button"
+      class="ms-clear"
+      [title]="clearButtonTitle()"
+      [attr.aria-label]="clearButtonTitle()"
+      (click)="onClear($event); trigger.focus()"
+    >
+      <ngx-tilesmith-icon name="close" />
+    </button>
+  }
+</div>
+
+<ngx-tilesmith-field-note [noteId]="noteId" [hint]="hint()" [error]="error()" />
+
+<ng-template ngComboboxPopup [combobox]="combobox" popupType="dialog">
+  <!-- `inline` keeps the panel inside this element, so the CSS variables set on it reach the panel too. -->
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="origin"
+    [cdkConnectedOverlayOpen]="true"
+    cdkConnectedOverlayUsePopover="inline"
+    [cdkConnectedOverlayMatchWidth]="true"
+    [cdkConnectedOverlayPositions]="positions"
+    [cdkConnectedOverlayHasBackdrop]="true"
+    cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+    (backdropClick)="setOpen(false)"
+    (detach)="setOpen(false)"
+  >
+    <div
+      ngComboboxWidget
+      class="ms-panel"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-labelledby]="labelId"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      (keydown.escape)="onPanelEscape($event)"
+    >
+      @if (searchable()) {
+        <div class="ms-search">
+          <ngx-tilesmith-icon class="ms-search-icon" name="search" />
+          <input
+            #searchInput
+            cdkFocusInitial
+            class="ms-search-input"
+            type="text"
+            role="combobox"
+            autocomplete="off"
+            aria-autocomplete="list"
+            aria-expanded="true"
+            [attr.aria-controls]="listbox.id()"
+            [attr.aria-activedescendant]="listbox.activeDescendant()"
+            [attr.aria-label]="searchPlaceholder()"
+            [placeholder]="searchPlaceholder()"
+            [value]="searchTerm()"
+            (input)="onSearchInput($event)"
+            (keydown)="onSearchKeydown($event, listbox)"
+          />
+          @if (searchTerm()) {
+            <button type="button" class="ms-search-clear" [attr.aria-label]="mergedLabels().clearSearch" (click)="clearSearch()">
+              <ngx-tilesmith-icon name="close" />
+            </button>
+          }
+        </div>
+      }
+
+      @if (showBulkActions() && !isEmpty()) {
+        <div class="ms-bulk">
+          <button type="button" class="ms-bulk-action" (click)="toggleSelectAllVisible($event)">
+            {{ allVisibleSelected() ? mergedLabels().clearAll : mergedLabels().selectAll }}
+          </button>
+          <span class="ms-bulk-count">{{ selectedCountText() }}</span>
+        </div>
+      }
+
+      <!-- With a search field, focus never leaves it: hence no tab stop here and no focus on mouse down. -->
+      <div
+        ngListbox
+        #listbox="ngListbox"
+        class="ms-list"
+        multi
+        focusMode="activedescendant"
+        selectionMode="explicit"
+        [tabindex]="searchable() ? -1 : 0"
+        [attr.cdkFocusInitial]="searchable() ? null : ''"
+        [attr.aria-labelledby]="labelId"
+        [value]="listedSelection()"
+        (valueChange)="onListChange($event, listbox)"
+        (mousedown)="searchable() && $event.preventDefault()"
+      >
+        @for (option of filteredOptions(); track trackByFn($index, option)) {
+          <div
+            ngOption
+            #item="ngOption"
+            class="ms-option"
+            [class.ms-option-active]="item.active()"
+            [value]="value(option)"
+            [label]="'' + display(option)"
+          >
+            <span class="ms-mark" aria-hidden="true">
+              <ngx-tilesmith-icon name="check" />
+            </span>
+            <span class="ms-option-label">{{ display(option) }}</span>
+          </div>
+        }
+      </div>
+
+      @if (isEmpty()) {
+        <p class="ms-empty" role="status">{{ emptyText() }}</p>
+      }
+    </div>
+  </ng-template>
+</ng-template>

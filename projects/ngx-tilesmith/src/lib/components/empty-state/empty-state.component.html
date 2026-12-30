@@ -1,0 +1,32 @@
+<!-- `status`, not `alert`: an empty result is worth announcing once the list
+     settles, not worth interrupting whatever is being read. -->
+<div class="empty" role="status">
+  @if (pattern()) {
+    <ngx-tilesmith-pattern class="empty-pattern" [columns]="3" [tileSize]="compact() ? 22 : 32" />
+  } @else if (icon()) {
+    <span class="empty-icon" aria-hidden="true">
+      <ngx-tilesmith-icon [name]="icon()" />
+    </span>
+  }
+
+  <p class="empty-title">{{ title() }}</p>
+
+  @if (message()) {
+    <p class="empty-message">{{ message() }}</p>
+  }
+
+  <div class="empty-actions">
+    <!-- Projected content wins, so a caller needing two buttons is not stuck
+         with the single built-in one. -->
+    <ng-content>
+      @if (hasAction()) {
+        <button ngxTilesmithButton type="button" (click)="action.emit()">
+          @if (actionIcon()) {
+            <ngx-tilesmith-icon [name]="actionIcon()" />
+          }
+          {{ actionLabel() }}
+        </button>
+      }
+    </ng-content>
+  </div>
+</div>

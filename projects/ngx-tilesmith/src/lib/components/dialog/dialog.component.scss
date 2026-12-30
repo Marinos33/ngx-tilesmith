@@ -1,0 +1,154 @@
+@use '../../styles/tilesmith' as ts;
+
+// Tilesmith Dialog. Customizable: every `--ngx-tilesmith-dialog-*` variable below.
+
+:host {
+  @include ts.tokens;
+  --_dialog-padding-x: var(--ngx-tilesmith-dialog-padding-x, 24px);
+  --_dialog-head-padding-y: var(--ngx-tilesmith-dialog-head-padding-y, 18px);
+  --_dialog-body-padding-y: var(--ngx-tilesmith-dialog-body-padding-y, 16px);
+  --_dialog-actions-padding-y: var(--ngx-tilesmith-dialog-actions-padding-y, 14px);
+  --_dialog-accent: var(--ngx-tilesmith-dialog-accent, var(--_primary));
+  --_dialog-on-accent: var(--ngx-tilesmith-dialog-on-accent, var(--_on-primary));
+  --_dialog-icon-size: var(--ngx-tilesmith-dialog-icon-size, 36px);
+  --_dialog-title-size: var(--ngx-tilesmith-dialog-title-size, 1.0625rem);
+  --_dialog-title-line-height: var(--ngx-tilesmith-dialog-title-line-height, 1.35);
+
+  // The dialog surface is a flex column, and this is its only child.
+  // Without `min-height: 0` the body cannot shrink below its content, so the
+  // surface scrolls as a whole and the header scrolls out of sight with it.
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+.dlg {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  // The close button is positioned against this rather than laid out in the
+  // header, so that it can be last in the DOM and still sit top-right.
+  position: relative;
+}
+
+.dlg-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+  padding: var(--_dialog-head-padding-y) var(--_dialog-padding-x);
+  &.is-closable {
+    box-sizing: border-box;
+    min-height: 56px;
+    padding-right: 60px;
+  }
+}
+
+// A tile rather than a bare glyph, matching `ngx-tilesmith-confirm-dialog`.
+.dlg-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--_dialog-icon-size);
+  height: var(--_dialog-icon-size);
+  border-radius: var(--ngx-tilesmith-dialog-icon-radius, 0 100% 0 0);
+  background-color: var(--_dialog-accent);
+  color: var(--_dialog-on-accent);
+
+}
+
+.dlg-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.dlg-head:has(.dlg-icon) .dlg-heading {
+  padding-top: calc(
+    (
+        var(--_dialog-icon-size) - var(--_dialog-title-size) *
+          var(--_dialog-title-line-height)
+      ) / 2
+  );
+}
+
+.dlg-title {
+  @include ts.heading;
+  margin: 0;
+  padding: 0;
+  font-size: var(--_dialog-title-size);
+  line-height: var(--_dialog-title-line-height);
+  color: var(--_ink);
+}
+
+.dlg-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--_muted);
+  text-wrap: pretty;
+}
+
+.dlg-close {
+  position: absolute;
+  top: 12px;
+  // Short of the body padding by the icon button's own inner padding, so the
+  // glyph lines up with the panel edge rather than the button box does.
+  right: 12px;
+
+}
+
+.dlg-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--_dialog-body-padding-y) var(--_dialog-padding-x);
+  color: var(--_ink);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+:host ::ng-deep .dlg-body > :first-child {
+  margin-top: 0;
+}
+
+:host ::ng-deep .dlg-body > :last-child {
+  margin-bottom: 0;
+}
+
+.dlg-actions {
+  flex-shrink: 0;
+  padding: var(--_dialog-actions-padding-y) var(--_dialog-padding-x);
+}
+
+:host ::ng-deep .dlg-actions > [ngxTilesmithDialogActions] {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.has-dividers {
+  .dlg-head {
+    border-bottom: 2px solid var(--_field);
+  }
+
+  .dlg-actions {
+    border-top: 2px solid var(--_field);
+  }
+}
+
+@media (max-width: 480px) {
+  :host ::ng-deep .dlg-actions > [ngxTilesmithDialogActions] {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}

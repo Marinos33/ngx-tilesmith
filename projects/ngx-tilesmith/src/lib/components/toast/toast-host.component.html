@@ -1,0 +1,34 @@
+@for (record of toasts.toasts(); track trackById($index, record)) {
+  <div
+    class="toast"
+    [class]="'is-' + record.config.type"
+    [class.is-leaving]="record.leaving"
+    [attr.role]="roleFor(record)"
+  >
+    <span class="toast-icon" aria-hidden="true"><ngx-tilesmith-icon [name]="record.config.icon" /></span>
+
+    <div class="toast-body">
+      @if (record.config.title) {
+        <p class="toast-title">{{ record.config.title }}</p>
+      }
+      <p class="toast-message">{{ record.config.message }}</p>
+    </div>
+
+    @if (record.config.action; as action) {
+      <button type="button" class="toast-action" (click)="toasts.runAction(record)">
+        {{ action.label }}
+      </button>
+    }
+
+    @if (record.config.dismissible) {
+      <button
+        type="button"
+        class="toast-close"
+        [attr.aria-label]="toasts.labels.dismiss"
+        (click)="toasts.dismiss(record.id)"
+      >
+        <ngx-tilesmith-icon name="close" />
+      </button>
+    }
+  </div>
+}

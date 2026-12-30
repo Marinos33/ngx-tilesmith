@@ -1,0 +1,29 @@
+<div ngTabs>
+  <div
+    ngTabList
+    class="tabs-list"
+    [attr.aria-label]="label()"
+    [selectedTab]="current()"
+    (selectedTabChange)="onSelect($event)"
+  >
+    @for (item of tabs(); track item.value) {
+      <button ngTab type="button" class="tabs-tab" [value]="item.value" [disabled]="item.tab.disabled()">
+        @if (item.tab.icon()) {
+          <ngx-tilesmith-icon [name]="item.tab.icon()" />
+        }
+        {{ item.tab.label() }}
+        @if (item.tab.badge() !== undefined) {
+          <span class="tabs-badge">{{ item.tab.badge() }}</span>
+        }
+      </button>
+    }
+  </div>
+
+  @for (item of tabs(); track item.value) {
+    <div ngTabPanel class="tabs-panel" [value]="item.value">
+      <ng-template ngTabContent>
+        <ng-container [ngTemplateOutlet]="item.tab.content()" />
+      </ng-template>
+    </div>
+  }
+</div>

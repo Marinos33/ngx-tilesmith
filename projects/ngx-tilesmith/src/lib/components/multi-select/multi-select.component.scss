@@ -1,0 +1,75 @@
+@use '../../styles/tilesmith' as ts;
+
+// Tilesmith Multi-Select. Customizable: `--ngx-tilesmith-ms-{gap,min-width,max-width,height,
+// panel-max-height,option-min-height,count-bg,count-color}` and the shared theme tokens.
+
+:host {
+  @include ts.tokens;
+  display: block;
+  width: 100%;
+  color: var(--_ink);
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+@include ts.select-field('ms');
+
+.ms-placeholder {
+  color: var(--_muted);
+}
+
+.ms-trigger-count {
+  flex-shrink: 0;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: var(--_radius-badge);
+  font-size: 0.75rem;
+  font-weight: 700;
+  // Counts of different widths keep the same glyph advance, so the badge does
+  // not resize as the selection grows.
+  font-variant-numeric: tabular-nums;
+  background-color: var(--ngx-tilesmith-ms-count-bg, var(--_accent));
+  color: var(--ngx-tilesmith-ms-count-color, var(--_on-accent));
+}
+
+.ms-bulk {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+}
+
+.ms-bulk-action {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--_primary);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  &:focus-visible {
+    @include ts.focus-ring(-1px);
+  }
+}
+
+.ms-bulk-count {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--_muted);
+}
+
+.ms-mark {
+  @include ts.option-mark;
+}

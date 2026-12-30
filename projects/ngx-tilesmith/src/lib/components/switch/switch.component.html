@@ -1,0 +1,18 @@
+<label class="sw-line" [class.is-disabled]="isDisabled()">
+  <input
+    #box
+    type="checkbox"
+    class="sw-box"
+    role="switch"
+    [checked]="checked()"
+    [disabled]="isDisabled()"
+    [attr.aria-label]="ariaLabel() || null"
+    [attr.aria-invalid]="error() ? true : null"
+    [attr.aria-describedby]="hint() || error() ? noteId : null"
+    (change)="onToggle(box.checked)"
+    (blur)="onBlur()"
+  />
+  <span class="sw-text"><ng-content /></span>
+</label>
+
+<ngx-tilesmith-field-note class="sw-note" [noteId]="noteId" [hint]="hint()" [error]="error()" />

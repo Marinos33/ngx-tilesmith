@@ -1,0 +1,39 @@
+<button
+  type="button"
+  class="trigger"
+  [class.has-name]="showName()"
+  [cdkMenuTriggerFor]="menu"
+  [attr.aria-label]="label() + ': ' + current().name"
+  [ngxTilesmithTooltip]="showName() ? '' : label()"
+>
+  <ngx-tilesmith-icon name="palette" />
+  @if (showName()) {
+    <span>{{ current().name }}</span>
+    <ngx-tilesmith-icon name="expand_more" />
+  }
+</button>
+
+<ng-template #menu>
+  <ngx-tilesmith-menu [attr.aria-label]="label()">
+    @for (theme of themes(); track theme.id) {
+      <button
+        cdkMenuItemRadio
+        type="button"
+        class="theme"
+        [class.is-active]="current().id === theme.id"
+        [cdkMenuItemChecked]="current().id === theme.id"
+        (cdkMenuItemTriggered)="pick(theme)"
+      >
+        <span class="swatch" aria-hidden="true">
+          @for (name of swatch; track name) {
+            <span [style.background-color]="colour(theme, name)"></span>
+          }
+        </span>
+        <span class="name">{{ theme.name }}</span>
+        @if (current().id === theme.id) {
+          <ngx-tilesmith-icon name="check" />
+        }
+      </button>
+    }
+  </ngx-tilesmith-menu>
+</ng-template>

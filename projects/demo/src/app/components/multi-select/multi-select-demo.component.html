@@ -1,0 +1,404 @@
+<section id="multi-select-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Multi Select</h1>
+    <p class="section-description">
+      A labelled multiple-choice select with an optional search, select-all and a clear button.
+    </p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Multi select feature highlights">
+    <li>In-panel search</li>
+    <li>Select all / clear all</li>
+    <li>Summarised trigger</li>
+    <li>Empty state</li>
+    <li>Keyboard &amp; screen reader support</li>
+  </ul>
+
+  <div class="demo-card">
+    <h2>Live Demo</h2>
+    <p class="demo-card-description">
+      Open the products field and type: the search runs in the panel header, and selected
+      options stay listed even when they no longer match. Try selecting several to see the trigger
+      collapse to a name plus a count.
+    </p>
+
+    <div class="ms-demo-grid">
+      <ngx-tilesmith-multi-select
+        label="Products"
+        [options]="products()"
+        [selectedIds]="selectedProducts()"
+        [searchable]="true"
+        searchPlaceholder="Search products…"
+        clearButtonTitle="Clear products"
+        (selectionChange)="onProductsChange($event)"
+        (clear)="onProductsClear()"
+      />
+
+      <ngx-tilesmith-multi-select
+        label="Languages"
+        [options]="languages()"
+        [selectedIds]="selectedLanguages()"
+        displayProperty="label"
+        valueProperty="code"
+        trackByProperty="code"
+        clearButtonTitle="Clear languages"
+        (selectionChange)="onLanguagesChange($event)"
+        (clear)="onLanguagesClear()"
+      />
+    </div>
+
+    <dl class="ms-readout">
+      <div>
+        <dt>Last event</dt>
+        <dd>{{ lastEvent() }}</dd>
+      </div>
+      <div>
+        <dt>Units in stock</dt>
+        <dd>{{ selectedStock() | number }}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="demo-card">
+    <h2>Usage</h2>
+
+    <div class="code-example">
+      <h3>Basic usage</h3>
+      <pre><code>&lt;ngx-tilesmith-multi-select
+  label="Products"
+  [options]="products()"
+  [selectedIds]="selectedIds()"
+  [searchable]="true"
+  (selectionChange)="onChange($event)"
+  (clear)="onClear()"&gt;
+&lt;/ngx-tilesmith-multi-select&gt;</code></pre>
+    </div>
+
+    <div class="code-example">
+      <h3>Any object shape, via the property inputs</h3>
+      <pre><code>&lt;ngx-tilesmith-multi-select
+  label="Languages"
+  [options]="languages()"
+  [selectedIds]="selected()"
+  displayProperty="label"
+  valueProperty="code"
+  trackByProperty="code"&gt;
+&lt;/ngx-tilesmith-multi-select&gt;</code></pre>
+    </div>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>API reference</h2>
+    <p>
+      Import <code>TilesmithMultiSelectComponent</code> from <code>ngx-tilesmith</code> and use the
+      <code>ngx-tilesmith-multi-select</code> selector. The selection is fully controlled: the component
+      never mutates it — it emits the next array and you write it back through
+      <code>selectedIds</code>. In an Angular form (<code>formControl</code>, <code>ngModel</code>) the control
+      holds the selection instead.
+    </p>
+
+    <h3>Inputs</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Input</th>
+            <th>Type</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>label</code> <em>(required)</em></td>
+            <td><code>string</code></td>
+            <td>—</td>
+            <td>Label shown above the field, and the field's accessible name.</td>
+          </tr>
+          <tr>
+            <td><code>options</code> <em>(required)</em></td>
+            <td><code>T[]</code></td>
+            <td>—</td>
+            <td>The list to choose from. Any object shape — see the property inputs below.</td>
+          </tr>
+          <tr>
+            <td><code>selectedIds</code></td>
+            <td><code>(string | number)[]</code></td>
+            <td><code>[]</code></td>
+            <td>
+              The current selection, as values (not objects). This is the single source of truth:
+              nothing is selected until you write an emitted array back here. Leave it out in a form.
+            </td>
+          </tr>
+          <tr>
+            <td><code>valueProperty</code></td>
+            <td><code>string</code></td>
+            <td><code>'id'</code></td>
+            <td>Property holding each option's value — what goes into <code>selectedIds</code>.</td>
+          </tr>
+          <tr>
+            <td><code>displayProperty</code></td>
+            <td><code>string</code></td>
+            <td><code>'name'</code></td>
+            <td>Property holding each option's label. The search matches against it.</td>
+          </tr>
+          <tr>
+            <td><code>trackByProperty</code></td>
+            <td><code>string</code></td>
+            <td><code>'id'</code></td>
+            <td>Property used as the <code>track</code> identity when rendering the list.</td>
+          </tr>
+          <tr>
+            <td><code>searchable</code></td>
+            <td><code>boolean</code></td>
+            <td><code>false</code></td>
+            <td>
+              Adds a search field to the panel header and filters as you type. Selected options stay
+              listed even when they stop matching.
+            </td>
+          </tr>
+          <tr>
+            <td><code>searchPlaceholder</code></td>
+            <td><code>string</code></td>
+            <td><code>'Search…'</code></td>
+            <td>Placeholder and accessible name of the search field.</td>
+          </tr>
+          <tr>
+            <td><code>showBulkActions</code></td>
+            <td><code>boolean</code></td>
+            <td><code>true</code></td>
+            <td>
+              Shows the select-all / clear-all row and the count. Bulk actions apply to the
+              <em>filtered</em> options, so searching first then selecting all is a way to select a
+              subset.
+            </td>
+          </tr>
+          <tr>
+            <td><code>emptyText</code></td>
+            <td><code>string</code></td>
+            <td><code>'No matching options'</code></td>
+            <td>Shown in the panel when a search matches nothing.</td>
+          </tr>
+          <tr>
+            <td><code>clearable</code></td>
+            <td><code>boolean</code></td>
+            <td><code>true</code></td>
+            <td>
+              Shows the clear button beside the field once something is selected. It emits
+              <code>selectionChange</code> with <code>[]</code>, then <code>clear</code>.
+            </td>
+          </tr>
+          <tr>
+            <td><code>clearButtonTitle</code></td>
+            <td><code>string</code></td>
+            <td><code>'Clear'</code></td>
+            <td>
+              Tooltip and accessible name of that button. Pass the output of your i18n pipe to
+              translate it.
+            </td>
+          </tr>
+          <tr>
+            <td><code>hint</code></td>
+            <td><code>string</code></td>
+            <td><code>''</code></td>
+            <td>One line of help under the field.</td>
+          </tr>
+          <tr>
+            <td><code>error</code></td>
+            <td><code>string</code></td>
+            <td><code>''</code></td>
+            <td>What is wrong, in place of the hint. The field is marked invalid as long as it is not empty.</td>
+          </tr>
+          <tr>
+            <td><code>placeholder</code></td>
+            <td><code>string</code></td>
+            <td><code>''</code></td>
+            <td>Shown while nothing is selected.</td>
+          </tr>
+          <tr>
+            <td><code>disabled</code></td>
+            <td><code>boolean</code></td>
+            <td><code>false</code></td>
+            <td>Disables the field. A disabled form control does it too.</td>
+          </tr>
+          <tr>
+            <td><code>labels</code></td>
+            <td><code>TilesmithMultiSelectLabels</code></td>
+            <td><code>&#123;&#125;</code></td>
+            <td><code>clearSearch</code>, <code>selectAll</code>, <code>clearAll</code> and <code>selectedCount</code>, where <code>&#123;count&#125;</code> is replaced.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Outputs</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Output</th>
+            <th>Payload</th>
+            <th>Fires when</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>selectionChange</code></td>
+            <td><code>(string | number)[]</code></td>
+            <td>
+              An option is ticked or unticked, or a bulk action runs. Carries the
+              <em>complete next selection</em>, not a delta — assign it straight back to your
+              <code>selectedIds</code> source.
+            </td>
+          </tr>
+          <tr>
+            <td><code>clear</code></td>
+            <td><code>Event</code></td>
+            <td>
+              The clear button is pressed, after <code>selectionChange</code> emitted <code>[]</code>. Only
+              needed to tell a clear from the last option being unticked.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Full example</h3>
+    <div class="code-example">
+      <h3>Component</h3>
+      <pre><code>import &#123; Component, computed, signal &#125; from '@angular/core';
+import &#123; TilesmithMultiSelectComponent &#125; from 'ngx-tilesmith';
+
+interface Product &#123; id: number; name: string; stock: number; &#125;
+
+&#64;Component(&#123;
+  selector: 'app-report-filters',
+  imports: [TilesmithMultiSelectComponent],
+  templateUrl: './report-filters.component.html',
+&#125;)
+export class ReportFiltersComponent &#123;
+  readonly products = signal&lt;Product[]&gt;([]);
+  readonly selectedIds = signal&lt;(string | number)[]&gt;([]);
+
+  readonly selectedProducts = computed(() =&gt; &#123;
+    const ids = new Set(this.selectedIds());
+    return this.products().filter(p =&gt; ids.has(p.id));
+  &#125;);
+
+  // The emitted array is the complete next selection — just store it.
+  onSelectionChange(ids: (string | number)[]) &#123;
+    this.selectedIds.set(ids);
+    this.reload();
+  &#125;
+
+  // Clearing is yours to perform, which leaves room for a confirmation.
+  onClear() &#123;
+    this.selectedIds.set([]);
+    this.reload();
+  &#125;
+
+  reload() &#123; /* … */ &#125;
+&#125;</code></pre>
+    </div>
+
+    <div class="code-example">
+      <h3>Template — default <code>id</code> / <code>name</code> shape</h3>
+      <pre><code>&lt;ngx-tilesmith-multi-select
+  label="Products"
+  [options]="products()"
+  [selectedIds]="selectedIds()"
+  [searchable]="true"
+  searchPlaceholder="Search products…"
+  clearButtonTitle="Clear products"
+  (selectionChange)="onSelectionChange($event)"
+  (clear)="onClear()"&gt;
+&lt;/ngx-tilesmith-multi-select&gt;</code></pre>
+    </div>
+
+    <div class="code-example">
+      <h3>Template — any other shape</h3>
+      <pre><code>&lt;!-- options are &#123; code: 'fr', label: 'Français' &#125; --&gt;
+&lt;ngx-tilesmith-multi-select
+  label="Languages"
+  [options]="languages()"
+  [selectedIds]="selectedLanguages()"
+  valueProperty="code"
+  displayProperty="label"
+  trackByProperty="code"
+  [showBulkActions]="false"
+  (selectionChange)="selectedLanguages.set($event)"&gt;
+&lt;/ngx-tilesmith-multi-select&gt;</code></pre>
+    </div>
+
+    <h3>Notes</h3>
+    <ul>
+      <li>
+        The field shows the first selected label plus a <code>+N</code> count; the full list stays
+        available as the field's <code>title</code> on hover.
+      </li>
+      <li>
+        Because the selection is controlled, forgetting to write
+        <code>selectionChange</code> back means nothing appears to tick. That is the usual
+        first-run surprise.
+      </li>
+      <li>
+        Keyboard: the search field takes focus on open, typing filters, the arrows move through the
+        options, Enter toggles, Escape closes. Without a search field the list takes focus and Space
+        toggles too.
+      </li>
+      <li>
+        Width: <code>--ngx-tilesmith-ms-min-width</code> (200px) and
+        <code>--ngx-tilesmith-ms-max-width</code> (uncapped). Heights:
+        <code>--ngx-tilesmith-ms-height</code> (44px) and
+        <code>--ngx-tilesmith-ms-panel-max-height</code> (340px).
+      </li>
+      <li>
+        The count badge's colours are <code>--ngx-tilesmith-ms-count-bg</code> and
+        <code>--ngx-tilesmith-ms-count-color</code>.
+      </li>
+      <li>
+        Like the whole library, it needs <code>&#64;angular/cdk</code> and
+        <code>&#64;angular/aria</code>, and no theme file.
+      </li>
+    </ul>
+
+    <h3>Theming</h3>
+    <p>
+      These are shared by every component. Set them on <code>:root</code> to restyle them all, or on
+      one element: its panel follows.
+      Dark values apply under <code>color-scheme: dark</code> or a <code>dark-theme</code> class; a
+      value you set replaces both, so use <code>light-dark()</code> to keep two.
+    </p>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>CSS variable</th>
+            <th>Default (light / dark)</th>
+            <th>Used for</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (token of tokens; track token.name) {
+            <tr>
+              <td><code>{{ token.name }}</code></td>
+              <td><code>{{ token.value }}</code></td>
+              <td>{{ token.use }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code-example">
+      <h3>Soft corners and another colour</h3>
+      <pre><code>:root &#123;
+  --ngx-tilesmith-primary: light-dark(#0b6b57, #6fd8c0);
+  --ngx-tilesmith-selected: light-dark(#d5f0e8, #1d4a40);
+  --ngx-tilesmith-radius-field: 10px;
+  --ngx-tilesmith-radius-panel: 12px;
+  --ngx-tilesmith-radius-mark: 5px;
+&#125;</code></pre>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,380 @@
+<section id="dialog-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Dialog</h1>
+    <p class="section-description">
+      The modal for everything <code>ngx-tilesmith-confirm-dialog</code> does not cover. That one asks a
+      yes/no question and always asks it the same way; this one holds content you write — a form, a
+      record, a step in a flow — and supplies the frame around it, so two dialogs written by two
+      people still read as the same product.
+    </p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Dialog feature highlights">
+    <li>Header, scrolling body, footer</li>
+    <li>Three widths, capped to the viewport</li>
+    <li>Named panel, focus returned</li>
+    <li>Service to open, component to fill</li>
+  </ul>
+
+  <div class="demo-card">
+    <h2>Live Demo</h2>
+    <p class="demo-card-description">
+      The same dialog of notes at each width, then a form dialog that closes with a value. The large
+      one carries enough text to scroll: the header and the buttons stay where they are.
+    </p>
+
+    <div class="dlg-demo-actions">
+      <button ngxTilesmithButton="outline" type="button" (click)="openNotes('sm')">Small</button>
+      <button ngxTilesmithButton="outline" type="button" (click)="openNotes('md')">Medium</button>
+      <button ngxTilesmithButton="outline" type="button" (click)="openNotes('lg')">Large</button>
+      <button ngxTilesmithButton type="button" (click)="editProject()">Edit project</button>
+      <button ngxTilesmithButton="outline" type="button" (click)="editProjectBlocking()">
+        Edit, no dismiss
+      </button>
+    </div>
+
+    <div class="dlg-demo-state">
+      <div>
+        <span class="dlg-demo-label">Project</span>
+        <span class="dlg-demo-value">{{ project().name }} · {{ project().visibility }}</span>
+      </div>
+      <div>
+        <span class="dlg-demo-label">Last result</span>
+        <span class="dlg-demo-value">{{ lastResult() }}</span>
+      </div>
+    </div>
+
+    <p class="dlg-demo-note">
+      "Edit, no dismiss" passes <code>disableClose</code>: Escape and the backdrop do nothing, and
+      the header close button is the only way out other than the buttons. Use it where a stray
+      click would lose work, and nowhere else — a dialog that will not close is a trap.
+    </p>
+  </div>
+
+  <div class="demo-card">
+    <h2>Anatomy</h2>
+    <p class="demo-card-description">
+      The frame renders outside a dialog too, which is what this is: the real component, dropped
+      into the page. Header on top, body in the middle, footer at the bottom, rules between them.
+    </p>
+
+    <div class="dlg-demo-inline">
+      <ngx-tilesmith-dialog
+        title="Rename report"
+        subtitle="Visible to everyone on the team"
+        icon="drive_file_rename_outline"
+      >
+        <p>
+          The body scrolls on its own once it outgrows the panel, so the title stays readable and
+          the buttons stay reachable no matter how long the content runs.
+        </p>
+
+        <div ngxTilesmithDialogActions>
+          <button ngxTilesmithButton="outline" type="button">Cancel</button>
+          <button ngxTilesmithButton type="button">Save</button>
+        </div>
+      </ngx-tilesmith-dialog>
+    </div>
+
+    <p class="dlg-demo-note">
+      Inline, the close button reports through <code>(closed)</code> and nothing else happens.
+      Inside a dialog it closes the panel with no result.
+    </p>
+  </div>
+
+  <div class="demo-card">
+    <h2>Usage</h2>
+
+    <h3>1 — Write the content as a component</h3>
+    <pre><code>&#64;Component(&#123;
+  selector: 'app-rename-dialog',
+  imports: [TilesmithDialogComponent, TilesmithDialogActionsDirective, TilesmithButtonComponent],
+  template: `
+    &lt;ngx-tilesmith-dialog title="Rename report" subtitle="Visible to everyone on the team"&gt;
+      &lt;input [ngModel]="name()" (ngModelChange)="name.set($event)" /&gt;
+
+      &lt;div ngxTilesmithDialogActions&gt;
+        &lt;button ngxTilesmithButton="outline" (click)="ref.close()"&gt;Cancel&lt;/button&gt;
+        &lt;button ngxTilesmithButton (click)="ref.close(name())"&gt;Save&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/ngx-tilesmith-dialog&gt;
+  `,
+&#125;)
+export class RenameDialogComponent &#123;
+  readonly ref = inject&lt;TilesmithDialogRef&lt;RenameDialogComponent, string&gt;&gt;(TilesmithDialogRef);
+  readonly name = signal('');
+&#125;</code></pre>
+
+    <h3>2 — Open it</h3>
+    <pre><code>private readonly dialog = inject(TilesmithDialog);
+
+async rename(report: Report) &#123;
+  const name = await this.dialog.openForResult&lt;RenameDialogComponent, string&gt;(
+    RenameDialogComponent,
+    &#123; data: report, size: 'sm' &#125;
+  );
+  if (name) this.api.rename(report.id, name);
+&#125;</code></pre>
+    <p class="demo-card-description">
+      A dismissal resolves to <code>undefined</code>, so it can never be read as a result. Where
+      you need the ref itself — closing from outside, <code>backdropClick()</code> — call
+      <code>open()</code> instead and use the <code>TilesmithDialogRef</code> it returns.
+    </p>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>API reference</h2>
+    <p>
+      Import <code>TilesmithDialog</code>, <code>TilesmithDialogComponent</code> and
+      <code>TilesmithDialogActionsDirective</code> from <code>ngx-tilesmith</code>. The service needs no
+      provider — it is <code>providedIn: 'root'</code> and opens through the CDK's
+      <code>Dialog</code>, which handles focus and stacking.
+    </p>
+
+    <h3><code>ngx-tilesmith-dialog</code> inputs</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Input</th>
+            <th>Type</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>title</code></td>
+            <td><code>string</code></td>
+            <td><code>''</code></td>
+            <td>
+              Heads the dialog and names it for screen readers — the panel takes its
+              <code>aria-labelledby</code> from this. Empty renders no heading, in which case pass
+              <code>ariaLabel</code> to the service instead.
+            </td>
+          </tr>
+          <tr>
+            <td><code>headingLevel</code></td>
+            <td><code>number</code></td>
+            <td><code>2</code></td>
+            <td>Level of the title in the outline of the page.</td>
+          </tr>
+          <tr>
+            <td><code>subtitle</code></td>
+            <td><code>string</code></td>
+            <td><code>''</code></td>
+            <td>One line under the title: scope, consequences, who else sees this.</td>
+          </tr>
+          <tr>
+            <td><code>icon</code></td>
+            <td><code>string</code></td>
+            <td><code>''</code></td>
+            <td>Icon name, shown on a coloured tile. Empty renders none.</td>
+          </tr>
+          <tr>
+            <td><code>closable</code></td>
+            <td><code>boolean</code></td>
+            <td><code>true</code></td>
+            <td>
+              Shows the close button in the header. Leave it on with
+              <code>disableClose</code>, or the dialog has no visible way out.
+            </td>
+          </tr>
+          <tr>
+            <td><code>closeLabel</code></td>
+            <td><code>string</code></td>
+            <td><code>'Close'</code></td>
+            <td>Accessible name of the close button.</td>
+          </tr>
+          <tr>
+            <td><code>dividers</code></td>
+            <td><code>boolean</code></td>
+            <td><code>true</code></td>
+            <td>
+              Rules between header, body and footer. They say the body is a scroll area before you
+              scroll it, so a long form does not look truncated.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3><code>ngx-tilesmith-dialog</code> outputs and content</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>closed</code></td>
+            <td><code>output&lt;void&gt;</code></td>
+            <td>
+              The header close button was pressed. Inside a dialog the panel closes with no result
+              either way — handle this to react, not to close.
+            </td>
+          </tr>
+          <tr>
+            <td><code>[ngxTilesmithDialogActions]</code></td>
+            <td><code>TilesmithDialogActionsDirective</code></td>
+            <td>
+              Marks the footer row. Its children lay out right-aligned, and stack on narrow
+              screens. Anything else projected lands in the body, wherever it sits in your markup.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3><code>TilesmithDialog</code> methods</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Returns</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>open(component, config?)</code></td>
+            <td><code>TilesmithDialogRef&lt;C, R&gt;</code></td>
+            <td>
+              Opens the component and hands back the ref: <code>close(result?)</code>,
+              <code>afterClosed()</code>, <code>backdropClick()</code>, <code>keydownEvents()</code>,
+              <code>componentInstance</code>, <code>disableClose</code>. The opened component injects
+              the same one.
+            </td>
+          </tr>
+          <tr>
+            <td><code>openForResult(component, config?)</code></td>
+            <td><code>Promise&lt;R | undefined&gt;</code></td>
+            <td>
+              The same, resolved to what the dialog closed with. <code>undefined</code> means
+              dismissed.
+            </td>
+          </tr>
+          <tr>
+            <td><code>openForResult$(component, config?)</code></td>
+            <td><code>Observable&lt;R | undefined&gt;</code></td>
+            <td>Same again for RxJS pipelines. Emits once, then completes.</td>
+          </tr>
+          <tr>
+            <td><code>closeAll()</code></td>
+            <td><code>void</code></td>
+            <td>
+              Closes every open dialog, <code>TilesmithConfirm</code> included — they share one
+              CDK <code>Dialog</code>. For route changes and logout, not for the dialog you just
+              opened.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3><code>TilesmithDialogConfig</code></h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Property</th>
+            <th>Type</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>data</code></td>
+            <td><code>D</code></td>
+            <td>—</td>
+            <td>Reaches the opened component through <code>inject(TILESMITH_DIALOG_DATA)</code>.</td>
+          </tr>
+          <tr>
+            <td><code>size</code></td>
+            <td><code>'sm' | 'md' | 'lg'</code></td>
+            <td><code>'md'</code></td>
+            <td>420px, 600px or 880px. Ignored when <code>width</code> is set.</td>
+          </tr>
+          <tr>
+            <td><code>width</code></td>
+            <td><code>string</code></td>
+            <td>per size</td>
+            <td>Any CSS width, for the case no size fits. Still capped to the viewport.</td>
+          </tr>
+          <tr>
+            <td><code>disableClose</code></td>
+            <td><code>boolean</code></td>
+            <td><code>false</code></td>
+            <td>Blocks Escape and the backdrop. Only where a stray click would lose work.</td>
+          </tr>
+          <tr>
+            <td><code>ariaDescribedBy</code></td>
+            <td><code>string</code></td>
+            <td>—</td>
+            <td>Id of the element that describes the dialog, read out after its name.</td>
+          </tr>
+          <tr>
+            <td><code>injector</code> / <code>viewContainerRef</code></td>
+            <td><code>Injector</code> / <code>ViewContainerRef</code></td>
+            <td>—</td>
+            <td>Where the opened component finds its services, for those provided by a route or a component.</td>
+          </tr>
+          <tr>
+            <td><code>panelClass</code></td>
+            <td><code>string | string[]</code></td>
+            <td>—</td>
+            <td>
+              Added to <code>ngx-tilesmith-dialog-panel</code>, not in place of it. The hook for a one-off
+              panel style, such as a fullscreen variant.
+            </td>
+          </tr>
+          <tr>
+            <td><code>autoFocus</code></td>
+            <td><code>string</code></td>
+            <td><code>'first-tabbable'</code></td>
+            <td>
+              A CDK focus target or a CSS selector. The default lands on the first field
+              rather than on the close button.
+            </td>
+          </tr>
+          <tr>
+            <td><code>restoreFocus</code></td>
+            <td><code>boolean</code></td>
+            <td><code>true</code></td>
+            <td>Returns focus to whatever opened the dialog.</td>
+          </tr>
+          <tr>
+            <td><code>ariaLabel</code></td>
+            <td><code>string</code></td>
+            <td>—</td>
+            <td>Names the panel when the content carries no <code>title</code> to name it.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Notes</h3>
+    <ul>
+      <li>
+        Width and height are capped at <code>calc(100vw - 32px)</code> and
+        <code>calc(100dvh - 48px)</code>, so a <code>lg</code> dialog is still usable on a phone
+        without a second layout.
+      </li>
+      <li>
+        For a yes/no question use <code>TilesmithConfirm</code> instead — same panel, with the question,
+        the buttons and the destructive styling already written.
+      </li>
+      <li>
+        Padding and accent are <code>--ngx-tilesmith-dialog-padding-x</code>,
+        <code>--ngx-tilesmith-dialog-head-padding-y</code>, <code>--ngx-tilesmith-dialog-body-padding-y</code>,
+        <code>--ngx-tilesmith-dialog-actions-padding-y</code> and <code>--ngx-tilesmith-dialog-accent</code>.
+      </li>
+    </ul>
+  </div>
+</section>

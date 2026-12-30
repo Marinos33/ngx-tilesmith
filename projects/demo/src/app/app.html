@@ -1,0 +1,27 @@
+<a class="skip-link" href="#content" (click)="skipToContent($event)">Skip to content</a>
+
+<ngx-tilesmith-header
+  [config]="headerConfig"
+  [sidebarOpened]="sidebarOpened()"
+  [rightContentTemplate]="themes"
+  (toggleSidebar)="toggleSidebar()"
+/>
+
+<ng-template #themes>
+  <ngx-tilesmith-theme-switcher />
+</ng-template>
+
+<ngx-tilesmith-sidebar
+  [menuItems]="sidebarMenuItems"
+  [title]="'Components'"
+  [showSearchIcon]="true"
+  [searchPlaceholder]="'Search components…'"
+  [collapsible]="true"
+  [headerHeight]="'50px'"
+  [showMobileToggle]="false"
+  [bottomText]="version"
+>
+  <main #content id="content" tabindex="-1">
+    <router-outlet />
+  </main>
+</ngx-tilesmith-sidebar>

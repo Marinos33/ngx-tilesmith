@@ -1,0 +1,50 @@
+<section id="text-field-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Text Field</h1>
+    <p class="section-description">A labelled field on one line or several, with room for a hint and an error message.</p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Text Field feature highlights">
+    <li>Hint and error</li>
+    <li>Multiline</li>
+    <li>Angular forms</li>
+    <li>Icon</li>
+  </ul>
+
+  <div class="demo-card">
+    <h2>Live demo</h2>
+    <p class="demo-card-description">Leave the email field with a wrong address to see the error. It is read out, and linked to the field.</p>
+    <div class="demo-fields">
+      <ngx-tilesmith-text-field label="Name" placeholder="Nakamura Textiles" [(value)]="name" />
+      <ngx-tilesmith-text-field
+        label="Billing email"
+        type="email"
+        autocomplete="email"
+        hint="Invoices go to this address."
+        [required]="true"
+        [error]="email.touched && email.invalid ? 'Enter an address such as name@example.com.' : ''"
+        [formControl]="email"
+      />
+      <ngx-tilesmith-text-field icon="search" type="search" ariaLabel="Search invoices" placeholder="Search invoices…" />
+      <ngx-tilesmith-text-field label="Client number" [value]="'C-4021'" [disabled]="true" />
+      <ngx-tilesmith-text-field class="demo-field-wide" label="Note" [multiline]="true" [rows]="3" [maxLength]="200" [hint]="note().length + ' of 200 characters'" [(value)]="note" />
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <h2>Usage</h2>
+    <div class="code-example">
+      <pre><code>{{ usage }}</code></pre>
+    </div>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>API reference</h2>
+    <app-api-table heading="Inputs" [rows]="inputs" />
+    <app-api-table heading="CSS variables" [rows]="variables" />
+    <h3>Notes</h3>
+    <ul>
+      <li><code>focus()</code> puts the cursor in the field.</li>
+    </ul>
+  </div>
+</section>

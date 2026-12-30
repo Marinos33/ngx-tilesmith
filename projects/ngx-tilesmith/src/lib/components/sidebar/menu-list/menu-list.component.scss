@@ -1,0 +1,208 @@
+@use '../../../styles/tilesmith' as ts;
+
+:host {
+  display: block;
+}
+
+.menu-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+// Nested levels are inset by their own margin rather than by a depth-derived
+// padding on each row, so indentation accumulates naturally at any depth. The
+// guide line makes the parent/child relation readable without counting pixels.
+.menu-list.is-nested:not(.rail) {
+  margin-left: 19px;
+  padding-left: 9px;
+  border-left: 2px solid var(--_field);
+}
+
+.menu-row {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  margin: 1px 0;
+  cursor: pointer;
+  color: var(--_text-color);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &:hover:not(.is-disabled, .is-active) {
+    background-color: var(--_hover-bg);
+  }
+
+  // A pressed row shifts its tint one step darker instead of scaling — these
+  // sit in a tight vertical stack, where a scale reads as the whole list moving.
+  &:active:not(.is-disabled, .is-active) {
+    background-color: var(--_pressed-bg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--_ink);
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 4px var(--_accent);
+  }
+
+  &.is-disabled {
+    color: var(--_muted);
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  &.is-active {
+    background-color: var(--_selected-bg);
+    border-radius: var(--ngx-tilesmith-menu-active-radius, var(--_radius-button));
+    color: var(--_selected-color);
+    font-weight: 600;
+  }
+}
+
+// Fixed-width icon column: an item without an icon still occupies it, so labels
+// share one left edge whenever any sibling in the same level has an icon.
+.menu-row-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+
+  ngx-tilesmith-icon {
+    // Icons sit a step back from the label so the text carries the row; the
+    // active row pulls its icon up to the accent color with the rest of it.
+    color: var(--_muted);
+  }
+
+  .menu-row.is-active &,
+  .menu-row.is-active & ngx-tilesmith-icon {
+    color: inherit;
+  }
+}
+
+.menu-row-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 1;
+  // `display` can't be interpolated, but `allow-discrete` defers the actual
+  // none/flex swap until the opacity transition finishes, so rail toggling
+  // fades the label instead of snapping it away mid-resize.
+  transition: opacity 120ms ease, display 120ms allow-discrete;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.menu-row-badge {
+  flex-shrink: 0;
+  min-width: 20px;
+  padding: 2px 6px;
+  border-radius: var(--_radius-badge);
+  text-align: center;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  // Counts of different widths (9 vs 12) keep the same glyph advance, so the
+  // badges in a column stay the same size instead of jittering.
+  font-variant-numeric: tabular-nums;
+  color: var(--_on-accent);
+  background-color: var(--_accent);
+  opacity: 1;
+  transition: opacity 120ms ease, display 120ms allow-discrete;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.menu-row-chevron {
+  flex-shrink: 0;
+  --ngx-tilesmith-icon-size: 18px;
+  color: var(--_muted);
+  opacity: 1;
+  transition: transform 0.15s ease, opacity 120ms ease, display 120ms allow-discrete;
+
+  &.is-open {
+    transform: rotate(180deg);
+  }
+
+  .menu-row.is-active & {
+    color: inherit;
+  }
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+// The chevron's width, reserved on plain links, so a link's badge lands in the
+// same column as a group row's badge rather than 18px further right.
+.menu-row-chevron-slot {
+  flex-shrink: 0;
+  width: 18px;
+}
+
+// Rail (icon-only) mode: center icons, hide everything else.
+.menu-list.rail {
+  .menu-row {
+    justify-content: center;
+    padding-left: 10px;
+    gap: 0;
+  }
+
+  .menu-row-label,
+  .menu-row-badge,
+  .menu-row-chevron,
+  .menu-row-chevron-slot {
+    display: none;
+    opacity: 0;
+  }
+}
+
+// Collapse for a group's children — grid-rows adapts to content of any
+// height (unlike a fixed max-height), so it animates correctly regardless
+// of how many items a group holds.
+.menu-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 180ms ease;
+
+  &.is-open {
+    grid-template-rows: 1fr;
+  }
+}
+
+.menu-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+  transition: visibility 180ms;
+}
+
+// Clipped to zero height, the links of a closed group would still take Tab stops.
+.menu-collapse:not(.is-open) > .menu-collapse-inner {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-collapse,
+  .menu-collapse-inner,
+  .menu-row,
+  .menu-row-chevron,
+  .menu-row-label,
+  .menu-row-badge {
+    transition: none;
+  }
+}

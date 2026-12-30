@@ -1,0 +1,115 @@
+@use '../../styles/tilesmith' as ts;
+
+:host {
+  @include ts.tokens;
+  --_tone: var(--_primary);
+  --_on-tone: var(--_on-primary);
+  --ngx-tilesmith-icon-size: 18px;
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--ngx-tilesmith-button-height, 38px);
+  padding: 0 18px;
+  border: 2px solid transparent;
+  border-radius: var(--_radius-button);
+  background: none;
+  color: var(--_tone);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-radius 0.18s ease;
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+:host(.is-danger) {
+  --_tone: var(--_danger);
+  --_on-tone: var(--_on-danger);
+}
+
+:host(:hover) {
+  border-radius: var(--_radius-button-hover);
+}
+
+:host(:focus-visible) {
+  @include ts.focus-ring;
+}
+
+:host([data-variant='solid']) {
+  background-color: var(--_tone);
+  color: var(--_on-tone);
+}
+
+:host([data-variant='solid']:hover) {
+  background-color: color-mix(in srgb, var(--_tone) 85%, var(--_ink));
+}
+
+:host([data-variant='outline']) {
+  border-color: var(--_ink);
+  color: var(--_ink);
+}
+
+:host([data-variant='outline'].is-danger) {
+  border-color: var(--_tone);
+  color: var(--_tone);
+}
+
+:host([data-variant='text']) {
+  padding: 0 12px;
+}
+
+:host([data-variant='outline']:hover),
+:host([data-variant='text']:hover) {
+  background-color: var(--_field);
+}
+
+:host([data-variant='icon']) {
+  @include ts.icon-button;
+  min-height: 0;
+}
+
+:host([data-variant='icon'].is-danger:hover) {
+  color: var(--_danger);
+}
+
+:host(:disabled) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+// The text keeps its place under the spinner, so the button does not change size.
+:host(.is-loading) {
+  position: relative;
+  color: transparent !important;
+  cursor: progress;
+}
+
+:host(.is-loading) ::ng-deep > ngx-tilesmith-icon {
+  visibility: hidden;
+}
+
+.button-spinner {
+  @include ts.quarter-turn(16px);
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background-color: var(--_tone);
+}
+
+:host([data-variant='solid']) .button-spinner {
+  background-color: var(--_on-tone);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    transition: none;
+  }
+}

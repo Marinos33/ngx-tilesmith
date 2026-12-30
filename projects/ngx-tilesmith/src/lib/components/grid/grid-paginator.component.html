@@ -1,0 +1,56 @@
+<div class="pg-size">
+  <label [attr.for]="sizeId">{{ labels().itemsPerPageLabel }}</label>
+  <span class="pg-select">
+    <select #size [id]="sizeId" [value]="pageSize()" (change)="resize(size.value)">
+      @for (option of sizes(); track option) {
+        <option [value]="option" [selected]="option === pageSize()">{{ option }}</option>
+      }
+    </select>
+    <ngx-tilesmith-icon name="expand_more" />
+  </span>
+</div>
+
+<span class="pg-range" aria-live="polite">{{ range() }}</span>
+
+<div class="pg-buttons">
+  <button
+    type="button"
+    class="pg-button pg-edge"
+    [disabled]="!hasPrevious()"
+    [ngxTilesmithTooltip]="labels().firstPageLabel"
+    [attr.aria-label]="labels().firstPageLabel"
+    (click)="first()"
+  >
+    <ngx-tilesmith-icon name="first_page" />
+  </button>
+  <button
+    type="button"
+    class="pg-button"
+    [disabled]="!hasPrevious()"
+    [ngxTilesmithTooltip]="labels().previousPageLabel"
+    [attr.aria-label]="labels().previousPageLabel"
+    (click)="previous()"
+  >
+    <ngx-tilesmith-icon name="chevron_left" />
+  </button>
+  <button
+    type="button"
+    class="pg-button"
+    [disabled]="!hasNext()"
+    [ngxTilesmithTooltip]="labels().nextPageLabel"
+    [attr.aria-label]="labels().nextPageLabel"
+    (click)="next()"
+  >
+    <ngx-tilesmith-icon name="chevron_right" />
+  </button>
+  <button
+    type="button"
+    class="pg-button pg-edge"
+    [disabled]="!hasNext()"
+    [ngxTilesmithTooltip]="labels().lastPageLabel"
+    [attr.aria-label]="labels().lastPageLabel"
+    (click)="last()"
+  >
+    <ngx-tilesmith-icon name="last_page" />
+  </button>
+</div>

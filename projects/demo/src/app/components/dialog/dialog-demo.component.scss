@@ -1,0 +1,50 @@
+.dlg-demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.dlg-demo-state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  padding: 12px 14px;
+  border: 2px solid var(--ngx-tilesmith-field);
+  border-radius: 0 16px 0 0;
+  background-color: var(--ngx-tilesmith-field);
+}
+
+.dlg-demo-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ngx-tilesmith-muted);
+}
+
+.dlg-demo-value {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.85rem;
+  color: var(--ngx-tilesmith-ink);
+}
+
+.dlg-demo-note {
+  margin: 14px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--ngx-tilesmith-muted);
+}
+
+// The frame normally sits inside the dialog surface, which supplies the
+// panel: a border and a rounded corner stand in for it here so the anatomy
+// reads the same on the page as it does in a modal.
+.dlg-demo-inline {
+  max-width: 520px;
+  border: 2px solid var(--ngx-tilesmith-field);
+  border-radius: 0 16px 0 0;
+  overflow: hidden;
+  background-color: var(--ngx-tilesmith-surface);
+}

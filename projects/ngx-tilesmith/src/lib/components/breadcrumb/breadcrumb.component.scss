@@ -1,0 +1,106 @@
+@use '../../styles/tilesmith' as ts;
+
+// Tilesmith Breadcrumb. Customizable: every `--ngx-tilesmith-breadcrumb-*` variable below.
+
+:host {
+  @include ts.tokens;
+  --_breadcrumb-radius: var(--ngx-tilesmith-breadcrumb-radius, var(--_radius-field));
+  --_breadcrumb-padding: var(--ngx-tilesmith-breadcrumb-padding, 8px 16px);
+  --_breadcrumb-font-size: var(--ngx-tilesmith-breadcrumb-font-size, 13px);
+  --_breadcrumb-bg: var(--ngx-tilesmith-breadcrumb-bg, transparent);
+  --_breadcrumb-border: var(--ngx-tilesmith-breadcrumb-border, var(--_field));
+  --_breadcrumb-fg: var(--ngx-tilesmith-breadcrumb-fg, var(--_muted));
+  --_breadcrumb-fg-active: var(--ngx-tilesmith-breadcrumb-fg-active, var(--_ink));
+  --_breadcrumb-accent: var(--ngx-tilesmith-breadcrumb-accent, var(--_primary));
+
+  display: block;
+  box-sizing: border-box;
+  background-color: var(--_breadcrumb-bg);
+  padding: var(--_breadcrumb-padding);
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+:host(.is-bordered) {
+  border: 2px solid var(--_breadcrumb-border);
+  border-radius: var(--_breadcrumb-radius);
+}
+
+.ngx-tilesmith-breadcrumb {
+  font-size: var(--_breadcrumb-font-size);
+
+  ol,
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.ngx-tilesmith-breadcrumb-item {
+  display: inline-block;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: var(--_breadcrumb-fg);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+
+  &:hover {
+    border-radius: var(--_radius-mark);
+    background-color: var(--_field);
+    color: var(--_breadcrumb-accent);
+  }
+
+  &:focus-visible {
+    @include ts.focus-ring(-3px);
+  }
+
+  // not a link: the current page, a plain label, or a step frozen by `disabled`
+  &:is(span) {
+    cursor: default;
+
+    &:hover {
+      background: none;
+      color: var(--_breadcrumb-fg);
+    }
+  }
+
+  &.is-active {
+    color: var(--_breadcrumb-fg-active);
+    font-weight: 600;
+
+    &:hover {
+      color: var(--_breadcrumb-fg-active);
+    }
+  }
+
+  &.is-disabled:not(.is-active) {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.ngx-tilesmith-breadcrumb-separator {
+  --ngx-tilesmith-icon-size: 14px;
+
+  display: inline-flex;
+  color: var(--_breadcrumb-fg-active);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ngx-tilesmith-breadcrumb-item {
+    transition: none;
+  }
+}

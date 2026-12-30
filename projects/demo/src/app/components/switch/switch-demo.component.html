@@ -1,0 +1,33 @@
+<section id="switch-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Switch</h1>
+    <p class="section-description">A setting that applies as soon as it is flipped. For a choice confirmed later by a button, use the checkbox.</p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Switch feature highlights">
+    <li>Announced as on or off</li>
+    <li>Hint and error</li>
+    <li>Angular forms</li>
+  </ul>
+
+  <div class="demo-card">
+    <h2>Live demo</h2>
+    <p class="demo-card-description">Reminders are <strong id="switch-state">{{ reminders() ? 'on' : 'off' }}</strong>.</p>
+    <ngx-tilesmith-switch [(checked)]="reminders" hint="Three days before the due date.">Send reminders</ngx-tilesmith-switch>
+    <ngx-tilesmith-switch [(checked)]="copies">Send me a copy</ngx-tilesmith-switch>
+    <ngx-tilesmith-switch [checked]="true" [disabled]="true">Backups, always on</ngx-tilesmith-switch>
+  </div>
+
+  <div class="demo-card">
+    <h2>Usage</h2>
+    <div class="code-example">
+      <pre><code>{{ usage }}</code></pre>
+    </div>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>API reference</h2>
+    <app-api-table heading="Inputs" [rows]="inputs" />
+    <app-api-table heading="CSS variables" [rows]="variables" />
+  </div>
+</section>

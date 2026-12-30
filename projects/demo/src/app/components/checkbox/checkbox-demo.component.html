@@ -1,0 +1,37 @@
+<section id="checkbox-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Checkbox</h1>
+    <p class="section-description">One yes or no, confirmed later by a button. For a setting that applies at once, use the switch.</p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Checkbox feature highlights">
+    <li>Native checkbox</li>
+    <li>Partial state</li>
+    <li>Hint and error</li>
+    <li>Angular forms</li>
+  </ul>
+
+  <div class="demo-card">
+    <h2>Live demo</h2>
+    <p class="demo-card-description">The first box stands for the two under it: tick one of them to see the partial state.</p>
+    <ngx-tilesmith-checkbox [checked]="all()" [indeterminate]="some()" (checkedChange)="setAll($event)">All documents</ngx-tilesmith-checkbox>
+    <div class="demo-indent">
+      <ngx-tilesmith-checkbox [(checked)]="invoices">Invoices</ngx-tilesmith-checkbox>
+      <ngx-tilesmith-checkbox [(checked)]="quotes" hint="Only those the client accepted.">Quotes</ngx-tilesmith-checkbox>
+    </div>
+    <ngx-tilesmith-checkbox [checked]="true" [disabled]="true">Can't be changed</ngx-tilesmith-checkbox>
+    <ngx-tilesmith-checkbox [(checked)]="terms" [error]="terms() ? '' : 'Accept the terms to continue.'">I accept the terms</ngx-tilesmith-checkbox>
+  </div>
+
+  <div class="demo-card">
+    <h2>Usage</h2>
+    <div class="code-example">
+      <pre><code>{{ usage }}</code></pre>
+    </div>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>API reference</h2>
+    <app-api-table heading="Inputs" [rows]="inputs" />
+  </div>
+</section>

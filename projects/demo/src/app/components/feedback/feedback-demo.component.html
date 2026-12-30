@@ -1,0 +1,339 @@
+<section id="feedback-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Toasts &amp; Confirm Dialog</h1>
+    <p class="section-description">
+      The two pieces of feedback every screen needs: a message that says what just happened, and a
+      question before something that cannot be undone.
+    </p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Feedback feature highlights">
+    <li>Stacked, not replaced</li>
+    <li>Inline actions</li>
+    <li>Destructive variant</li>
+    <li>Correct live-region roles</li>
+    <li>Theme tokens</li>
+  </ul>
+
+  <div class="demo-card">
+    <h2>Toasts — live demo</h2>
+    <p class="demo-card-description">
+      Fire several at once to see them stack. Errors stay up until dismissed; the others close
+      themselves. Past five on screen, the oldest is dropped.
+    </p>
+
+    <div class="demo-controls">
+      <div class="fb-actions">
+        <button type="button" class="demo-button" (click)="showSuccess()">Success</button>
+        <button type="button" class="demo-button" (click)="showWarning()">Warning</button>
+        <button type="button" class="demo-button" (click)="showError()">Error (sticky + retry)</button>
+        <button type="button" class="demo-button" (click)="showInfo()">Info</button>
+        <button type="button" class="demo-button" (click)="showWithUndo()">With undo</button>
+        <button type="button" class="demo-button" (click)="showStack()">Fire four at once</button>
+        <button type="button" class="demo-button" (click)="dismissAll()">Dismiss all</button>
+      </div>
+    </div>
+
+    <dl class="fb-readout">
+      <div>
+        <dt>Invoices in trash</dt>
+        <dd>{{ deletedCount() }}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="demo-card">
+    <h2>Confirm dialog — live demo</h2>
+    <p class="demo-card-description">
+      The destructive variant focuses Cancel, so pressing Enter out of reflex cannot delete
+      anything. Escape and the backdrop both answer <code>false</code>.
+    </p>
+
+    <div class="demo-controls">
+      <div class="fb-actions">
+        <button type="button" class="demo-button" (click)="askConfirm()">Ask (standard)</button>
+        <button type="button" class="demo-button" (click)="askDanger()">Ask (destructive)</button>
+        <button type="button" class="demo-button" (click)="askMinimal()">Title only</button>
+      </div>
+    </div>
+
+    <dl class="fb-readout">
+      <div>
+        <dt>Last answer</dt>
+        <dd>{{ lastAnswer() }}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>Toasts — API reference</h2>
+    <p>
+      Inject <code>TilesmithToast</code>. It is <code>providedIn: 'root'</code>, so there is nothing to
+      import into a component and no host element to place — the stack creates itself on the first
+      toast and tears itself down when the last one goes.
+    </p>
+
+    <h3>Methods</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Returns</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>success(message, config?)</code></td>
+            <td><code>TilesmithToastRef</code></td>
+            <td>Blue-violet tile, closes after 4s. For an action that completed.</td>
+          </tr>
+          <tr>
+            <td><code>info(message, config?)</code></td>
+            <td><code>TilesmithToastRef</code></td>
+            <td>Light blue tile, closes after 5s. For something now in progress or queued.</td>
+          </tr>
+          <tr>
+            <td><code>warning(message, config?)</code></td>
+            <td><code>TilesmithToastRef</code></td>
+            <td>Yellow tile, closes after 7s. Went through, but not entirely.</td>
+          </tr>
+          <tr>
+            <td><code>error(message, config?)</code></td>
+            <td><code>TilesmithToastRef</code></td>
+            <td>
+              Red tile, and <strong>does not close itself</strong> — the person may need to read, copy or
+              act on it. Pass <code>duration</code> to override.
+            </td>
+          </tr>
+          <tr>
+            <td><code>show(config)</code></td>
+            <td><code>TilesmithToastRef</code></td>
+            <td>The general form the four above delegate to.</td>
+          </tr>
+          <tr>
+            <td><code>dismiss(id)</code></td>
+            <td><code>void</code></td>
+            <td>Closes one toast by id. Unknown or already-leaving ids are ignored.</td>
+          </tr>
+          <tr>
+            <td><code>dismissAll()</code></td>
+            <td><code>void</code></td>
+            <td>Closes everything on screen — useful on route changes.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Config</h3>
+    <div class="code-example">
+      <pre><code>interface TilesmithToastConfig &#123;
+  message: string;
+  title?: string;               // bold line above the message
+  type?: 'success' | 'error' | 'warning' | 'info';
+  duration?: number;            // ms; 0 keeps it up until dismissed
+  dismissible?: boolean;        // close button — true by default
+  icon?: string;                // overrides the type's icon
+  action?: &#123;
+    label: string;
+    run: () =&gt; void;
+    keepOpen?: boolean;         // stay open after the action runs
+  &#125;;
+&#125;
+
+interface TilesmithToastRef &#123;
+  id: number;
+  dismiss(): void;
+  afterDismissed: Promise&lt;void&gt;;
+&#125;</code></pre>
+    </div>
+
+    <h3>Usage</h3>
+    <div class="code-example">
+      <h3>The common cases</h3>
+      <pre><code>import &#123; inject &#125; from '@angular/core';
+import &#123; TilesmithToast &#125; from 'ngx-tilesmith';
+
+export class InvoiceFormComponent &#123;
+  private readonly toast = inject(TilesmithToast);
+
+  save() &#123;
+    this.api.save(this.form.value).subscribe(&#123;
+      next: () =&gt; this.toast.success('Invoice saved'),
+      error: (e) =&gt; this.toast.error(e.message, &#123;
+        title: 'Save failed',
+        action: &#123; label: 'Retry', run: () =&gt; this.save() &#125;,
+      &#125;),
+    &#125;);
+  &#125;
+
+  // An undo affordance is friendlier than a confirm dialog for a reversible action.
+  delete(invoice: Invoice) &#123;
+    this.api.trash(invoice.id);
+    this.toast.success('Invoice moved to trash', &#123;
+      action: &#123; label: 'Undo', run: () =&gt; this.api.restore(invoice.id) &#125;,
+    &#125;);
+  &#125;
+
+  // Keep a handle when you need to close it yourself — a progress message, say.
+  async import() &#123;
+    const busy = this.toast.info('Importing…', &#123; duration: 0, dismissible: false &#125;);
+    await this.api.import();
+    busy.dismiss();
+    this.toast.success('Import finished');
+  &#125;
+&#125;</code></pre>
+    </div>
+
+    <div class="code-example">
+      <h3>Application-wide defaults (optional)</h3>
+      <pre><code>import &#123; provideTilesmithToasts &#125; from 'ngx-tilesmith';
+
+bootstrapApplication(App, &#123;
+  providers: [
+    provideTilesmithToasts(&#123;
+      position: 'top-right',      // default 'bottom-right'
+      max: 3,                     // default 5
+      dismissible: true,
+      durations: &#123; success: 3000, error: 0 &#125;,
+      labels: &#123; dismiss: 'Close this message', region: 'Messages' &#125;,
+    &#125;),
+  ],
+&#125;);</code></pre>
+    </div>
+
+    <h3>Notes</h3>
+    <ul>
+      <li>
+        Success and info are announced politely (<code>role="status"</code>); warnings and errors
+        interrupt (<code>role="alert"</code>). A save confirmation cutting across what someone is
+        reading is the wrong trade.
+      </li>
+      <li>
+        The stack itself is <code>pointer-events: none</code> — only the toasts take clicks, so the
+        page underneath stays usable while a message is up.
+      </li>
+      <li>
+        The bar uses <code>--ngx-tilesmith-bar</code>. The tile that carries the type is coloured by
+        <code>--ngx-tilesmith-toast-success</code> / <code>-error</code> / <code>-warning</code> /
+        <code>-info</code>, and its icon by <code>--ngx-tilesmith-toast-on-success</code> and so on.
+      </li>
+      <li>
+        Sizing: <code>--ngx-tilesmith-toast-width</code> (360px),
+        <code>--ngx-tilesmith-toast-gap</code>, <code>--ngx-tilesmith-toast-inset</code>. Below 600px the stack
+        goes full width.
+      </li>
+      <li>
+        Messages stack instead of replacing each other, so a confirmation never erases an error that
+        arrived a moment earlier.
+      </li>
+    </ul>
+
+    <h2>Confirm dialog — API reference</h2>
+    <p>
+      Inject <code>TilesmithConfirm</code> — also <code>providedIn: 'root'</code>. It opens
+      through <code>TilesmithDialog</code> and needs no provider.
+    </p>
+
+    <h3>Methods</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Returns</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>ask(config)</code></td>
+            <td><code>Promise&lt;boolean&gt;</code></td>
+            <td>
+              Opens the dialog and resolves to the answer. <code>true</code> only if the confirm
+              button was pressed.
+            </td>
+          </tr>
+          <tr>
+            <td><code>ask$(config)</code></td>
+            <td><code>Observable&lt;boolean&gt;</code></td>
+            <td>The same, for an RxJS pipeline. Emits once, then completes.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Config</h3>
+    <div class="code-example">
+      <pre><code>interface TilesmithConfirmConfig &#123;
+  title: string;           // the question, as a short statement
+  message?: string;        // consequences, scope, whether it can be undone
+  confirmLabel?: string;   // 'Confirm', or 'Delete' when danger is set
+  cancelLabel?: string;    // 'Cancel'
+  danger?: boolean;        // error colours, warning icon, focus starts on Cancel
+  icon?: string;           // overrides the icon; '' for none
+&#125;</code></pre>
+    </div>
+
+    <h3>Usage</h3>
+    <div class="code-example">
+      <h3>Destructive action</h3>
+      <pre><code>import &#123; inject &#125; from '@angular/core';
+import &#123; TilesmithConfirm, TilesmithToast &#125; from 'ngx-tilesmith';
+
+export class InvoiceListComponent &#123;
+  private readonly confirm = inject(TilesmithConfirm);
+  private readonly toast = inject(TilesmithToast);
+
+  async delete(invoice: Invoice) &#123;
+    const ok = await this.confirm.ask(&#123;
+      title: `Delete invoice $&#123;invoice.id&#125;?`,
+      message: 'The invoice and its attachments are removed. This cannot be undone.',
+      danger: true,
+    &#125;);
+
+    if (!ok) return;
+    await this.api.delete(invoice.id);
+    this.toast.success('Invoice deleted');
+  &#125;
+&#125;</code></pre>
+    </div>
+
+    <div class="code-example">
+      <h3>In an RxJS pipeline</h3>
+      <pre><code>this.confirm
+  .ask$(&#123; title: 'Publish this page?', confirmLabel: 'Publish' &#125;)
+  .pipe(
+    filter(Boolean),
+    switchMap(() =&gt; this.api.publish(id)),
+  )
+  .subscribe(() =&gt; this.toast.success('Page published'));</code></pre>
+    </div>
+
+    <h3>Notes</h3>
+    <ul>
+      <li>
+        Every way out that is not the confirm button — Cancel, Escape, the backdrop — answers
+        <code>false</code>. A dismissal is never read as consent.
+      </li>
+      <li>
+        With <code>danger: true</code>, initial focus goes to Cancel. Enter pressed out of habit
+        then cancels rather than deleting.
+      </li>
+      <li>
+        Write the title as the question and the message as the consequence. "Delete invoice #4021?"
+        plus "This cannot be undone" beats a title of "Are you sure?", which says nothing about what
+        is about to happen.
+      </li>
+      <li>
+        For a reversible action, prefer a toast with an Undo action over a dialog — it does not stop
+        the person to ask.
+      </li>
+      <li>
+        The panel carries <code>ngx-tilesmith-confirm-panel</code> if you need to reach it from a global
+        stylesheet.
+      </li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,26 @@
+{
+  "name": "ngx-tilesmith",
+  "version": "22.2.1",
+  "description": "A reusable Angular UI component library",
+  "author": "Marinos33",
+  "license": "MIT",
+  "keywords": [
+    "angular",
+    "components",
+    "ui",
+    "library"
+  ],
+  "peerDependencies": {
+    "@angular/aria": "^22.1.4",
+    "@angular/cdk": "^22.1.4",
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0",
+    "@angular/router": "^22.0.0",
+    "rxjs": "^7.4.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": false
+}

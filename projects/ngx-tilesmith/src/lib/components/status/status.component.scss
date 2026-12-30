@@ -1,0 +1,66 @@
+@use '../../styles/tilesmith' as ts;
+
+// Tilesmith Status. Customizable: every `--ngx-tilesmith-status-*` variable below.
+
+:host {
+  @include ts.tokens;
+  --_tone: var(--ngx-tilesmith-status-primary, var(--_primary));
+  --_color: var(--ngx-tilesmith-status-color, var(--_tone));
+  --_size: var(--ngx-tilesmith-status-size, 18px);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  color: var(--_ink);
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+:host([data-tone='accent']) {
+  // Darker than the accent on a light page, where the yellow would fade out.
+  --_tone: var(--ngx-tilesmith-status-accent, light-dark(#d89400, #ffc93c));
+}
+
+:host([data-tone='danger']) {
+  --_tone: var(--ngx-tilesmith-status-danger, light-dark(#f04a2a, #ff8b70));
+}
+
+:host([data-tone='neutral']) {
+  --_tone: var(--ngx-tilesmith-status-neutral, var(--_muted));
+}
+
+.status-mark {
+  // Clockwise from the top.
+  --_part: 100%;
+
+  flex-shrink: 0;
+  width: var(--_size);
+  height: var(--_size);
+  border-radius: 50%;
+  background: conic-gradient(var(--_color) var(--_part), var(--ngx-tilesmith-status-track, var(--_selected)) 0);
+  // The disc is a picture: forced colours would leave a blank.
+  forced-color-adjust: none;
+}
+
+:host([data-fill='half']) .status-mark {
+  --_part: 50%;
+}
+
+:host([data-fill='quarter']) .status-mark {
+  --_part: 25%;
+}
+
+:host([data-fill='empty']) .status-mark {
+  --_part: 0%;
+}
+
+.status-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

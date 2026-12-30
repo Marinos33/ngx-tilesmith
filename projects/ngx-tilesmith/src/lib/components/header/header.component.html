@@ -1,0 +1,212 @@
+<header class="header-bar">
+  <button
+    type="button"
+    class="icon-btn toggle-btn"
+    (click)="onToggleSidebarClick()"
+    [attr.aria-label]="mergedTooltips().toggleSidebar"
+    [attr.aria-expanded]="sidebarOpened()"
+    [ngxTilesmithTooltip]="mergedTooltips().toggleSidebar"
+  >
+    <ngx-tilesmith-icon [name]="sidebarOpened() ? 'menu_open' : 'menu'" />
+  </button>
+
+  <div class="left-header">
+    @if (mergedConfig().logoSrc) {
+      <a
+        class="logo-container"
+        [routerLink]="mergedConfig().logoRoute"
+        (click)="onLogoClick()"
+        [attr.aria-label]="mergedConfig().logoAlt"
+      >
+        <img
+          [ngSrc]="mergedConfig().logoSrc!"
+          [alt]="mergedConfig().logoAlt"
+          class="header-logo"
+          [height]="mergedConfig().logoHeight"
+          [width]="mergedConfig().logoWidth"
+          priority
+        />
+      </a>
+    }
+
+    @if (mergedConfig().title) {
+      <span class="app-title">{{ mergedConfig().title }}</span>
+    }
+
+    @if (leftContentTemplate(); as tpl) {
+      <ng-container [ngTemplateOutlet]="tpl" />
+    }
+  </div>
+
+  @if (showPattern()) {
+    <ngx-tilesmith-pattern class="header-pattern" [tileSize]="patternTileSize()" />
+  }
+
+  @if (rightContentTemplate(); as tpl) {
+    <div class="right-content">
+      <ng-container [ngTemplateOutlet]="tpl" />
+    </div>
+  }
+
+  <div class="navigation-icons">
+    @if (showQuickNavButton()) {
+      <button
+        type="button"
+        class="icon-btn"
+        [cdkMenuTriggerFor]="quickNavMenu"
+        [attr.aria-label]="mergedTooltips().quickNav"
+        [ngxTilesmithTooltip]="mergedTooltips().quickNav"
+      >
+        <ngx-tilesmith-icon name="dashboard" />
+      </button>
+    }
+
+    @if (showHome()) {
+      <a
+        class="icon-btn"
+        [routerLink]="mergedConfig().homeRoute"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        [attr.aria-label]="mergedTooltips().home"
+        [ngxTilesmithTooltip]="mergedTooltips().home"
+      >
+        <ngx-tilesmith-icon name="home" />
+      </a>
+    }
+
+    @for (item of inlineNavItems(); track item.route) {
+      @if (isExternalLink(item.route)) {
+        <a
+          class="icon-btn"
+          [href]="item.route"
+          target="_blank"
+          rel="noopener noreferrer"
+          [attr.aria-label]="navItemAriaLabel(item)"
+          [ngxTilesmithTooltip]="item.tooltip || item.label"
+        >
+          <span class="icon-slot">
+            <ngx-tilesmith-icon [name]="item.icon" />
+            @if (item.badge !== undefined) {
+              <span class="nav-badge" aria-hidden="true">{{ item.badge }}</span>
+            }
+          </span>
+        </a>
+      } @else {
+        <a
+          class="icon-btn"
+          [routerLink]="item.route"
+          routerLinkActive="is-active"
+          [attr.aria-label]="navItemAriaLabel(item)"
+          [ngxTilesmithTooltip]="item.tooltip || item.label"
+        >
+          <span class="icon-slot">
+            <ngx-tilesmith-icon [name]="item.icon" />
+            @if (item.badge !== undefined) {
+              <span class="nav-badge" aria-hidden="true">{{ item.badge }}</span>
+            }
+          </span>
+        </a>
+      }
+    }
+
+    @if (mergedConfig().showThemeToggle) {
+      <button
+        type="button"
+        class="icon-btn"
+        (click)="toggleTheme()"
+        [ngxTilesmithTooltip]="themeTooltip()"
+        [attr.aria-label]="themeTooltip()"
+      >
+        <ngx-tilesmith-icon [name]="isDarkTheme() ? 'light_mode' : 'dark_mode'" />
+      </button>
+    }
+
+    @if (showSettings()) {
+      <a
+        class="icon-btn"
+        [routerLink]="mergedConfig().settingsRoute"
+        routerLinkActive="is-active"
+        [attr.aria-label]="mergedTooltips().settings"
+        [ngxTilesmithTooltip]="mergedTooltips().settings"
+      >
+        <ngx-tilesmith-icon name="settings" />
+      </a>
+    }
+
+    @if (mergedConfig().showLogoutButton) {
+      <button
+        type="button"
+        class="icon-btn logout-btn"
+        (click)="onLogoutClick()"
+        [attr.aria-label]="mergedTooltips().logout"
+        [ngxTilesmithTooltip]="mergedTooltips().logout"
+      >
+        <ngx-tilesmith-icon name="exit_to_app" />
+      </button>
+    }
+
+    @if (mergedConfig().showLanguageSelector && languages().length > 0) {
+      <button
+        type="button"
+        class="icon-btn language-toggle"
+        [cdkMenuTriggerFor]="languageMenu"
+        [attr.aria-label]="languageLabel()"
+        [ngxTilesmithTooltip]="mergedTooltips().language"
+      >
+        <span class="language-code">{{ currentLanguage().code.toLocaleUpperCase() }}</span>
+      </button>
+    }
+  </div>
+</header>
+
+<ng-template #quickNavMenu>
+  <ngx-tilesmith-menu class="ngx-tilesmith-quick-nav-menu">
+    <div class="horizontal-menu" role="presentation">
+      @for (item of quickNavEntries(); track $index) {
+        @if (isExternalLink(item.route)) {
+          <a
+            cdkMenuItem
+            class="horizontal-item"
+            [href]="item.route"
+            target="_blank"
+            rel="noopener noreferrer"
+            [attr.aria-label]="navItemAriaLabel(item)"
+          >
+            <ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ $implicit: item }" />
+          </a>
+        } @else {
+          <a cdkMenuItem class="horizontal-item" [routerLink]="item.route" [attr.aria-label]="navItemAriaLabel(item)">
+            <ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ $implicit: item }" />
+          </a>
+        }
+      }
+    </div>
+  </ngx-tilesmith-menu>
+</ng-template>
+
+<ng-template #entry let-item>
+  <span class="icon-slot">
+    <ngx-tilesmith-icon [name]="item.icon" />
+    @if (item.badge !== undefined) {
+      <span class="nav-badge" aria-hidden="true">{{ item.badge }}</span>
+    }
+  </span>
+  <span class="horizontal-label">{{ item.label }}</span>
+</ng-template>
+
+<ng-template #languageMenu>
+  <ngx-tilesmith-menu class="ngx-tilesmith-language-menu">
+    @for (language of languages(); track language.code) {
+      <button
+        cdkMenuItem
+        type="button"
+        class="language-item"
+        [class.is-active]="currentLanguage().code === language.code"
+        [attr.aria-current]="currentLanguage().code === language.code || null"
+        (cdkMenuItemTriggered)="changeLanguage(language.code)"
+      >
+        <span class="language-name">{{ language.name }}</span>
+      </button>
+    }
+  </ngx-tilesmith-menu>
+</ng-template>

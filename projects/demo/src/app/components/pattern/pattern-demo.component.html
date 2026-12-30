@@ -1,0 +1,39 @@
+<section id="pattern-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Pattern</h1>
+    <p class="section-description">The band of quarter discs seen in the header and on empty pages. It fills the width it is given and always draws the same tiles for the same seed.</p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Pattern feature highlights">
+    <li>Fills its container</li>
+    <li>Repeatable</li>
+    <li>Colours from CSS variables</li>
+  </ul>
+
+  <div class="demo-card">
+    <h2>Live demo</h2>
+    <p class="demo-card-description">Change the numbers to get another arrangement.</p>
+    <ngx-tilesmith-pattern [rows]="3" [tileSize]="40" [seed]="seed()" />
+    <div class="demo-row demo-row-after">
+      <button type="button" ngxTilesmithButton="outline" (click)="shuffle()">Another arrangement</button>
+      <code id="pattern-seed">seed = {{ seed() }}</code>
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <h2>Usage</h2>
+    <div class="code-example">
+      <pre><code>{{ usage }}</code></pre>
+    </div>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>API reference</h2>
+    <app-api-table heading="Inputs" [rows]="inputs" />
+    <app-api-table heading="CSS variables" [rows]="variables" />
+    <h3>Notes</h3>
+    <ul>
+      <li>Decorative: it is hidden from assistive technology.</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,9 @@
+.header-demo-wrapper {
+  position: relative;
+  border: 2px solid var(--ngx-tilesmith-field);
+  overflow: hidden;
+
+  ngx-tilesmith-header {
+    position: static !important;
+  }
+}

@@ -1,0 +1,12 @@
+<!-- The bars carry no information of their own; the host announces the one
+     "Loading…" status for the whole block. -->
+<div class="sk-stack" [style.gap]="gap()" aria-hidden="true">
+  @for (bar of bars(); track bar) {
+    <span
+      class="sk-bar"
+      [style.width]="barWidth($index)"
+      [style.height]="height()"
+      [style.border-radius]="radius()"
+    ></span>
+  }
+</div>

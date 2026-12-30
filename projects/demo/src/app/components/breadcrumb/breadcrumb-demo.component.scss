@@ -1,0 +1,19 @@
+.bc-demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.bc-demo-card-frame {
+  border: 2px solid var(--ngx-tilesmith-field);
+  border-radius: 0 16px 0 0;
+  overflow: hidden;
+
+  .bc-demo-card-body {
+    padding: 16px;
+    color: var(--ngx-tilesmith-muted);
+    font-size: 14px;
+  }
+}

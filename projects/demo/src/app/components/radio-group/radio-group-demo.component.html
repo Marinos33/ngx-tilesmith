@@ -1,0 +1,35 @@
+<section id="radio-group-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Radio Group</h1>
+    <p class="section-description">One choice among a few, all of them visible. Past six or so, a select lookup takes less room.</p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Radio Group feature highlights">
+    <li>Native radio buttons</li>
+    <li>Descriptions</li>
+    <li>Row or column</li>
+    <li>Angular forms</li>
+  </ul>
+
+  <div class="demo-card">
+    <h2>Live demo</h2>
+    <p class="demo-card-description">A button is round until it is picked, then turns into a quarter disc. Picked: <strong id="radio-picked">{{ delivery() }}</strong>.</p>
+    <div class="demo-fields">
+      <ngx-tilesmith-radio-group label="Delivery" [options]="deliveries" [(value)]="delivery" />
+      <ngx-tilesmith-radio-group label="Priority" layout="row" hint="Sets the order of the queue." [options]="priorities" [(value)]="priority" />
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <h2>Usage</h2>
+    <div class="code-example">
+      <pre><code>{{ usage }}</code></pre>
+    </div>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>API reference</h2>
+    <app-api-table heading="Inputs" [rows]="inputs" />
+    <app-api-table heading="CSS variables" [rows]="variables" />
+  </div>
+</section>

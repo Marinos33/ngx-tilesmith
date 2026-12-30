@@ -1,0 +1,34 @@
+@use '../../styles/tilesmith' as ts;
+
+:host {
+  @include ts.tokens;
+  @include ts.panel;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: inherit;
+  overflow: hidden;
+  outline: 0;
+
+  transition: opacity 140ms ease, transform 140ms ease;
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+// The caller's own component element: out of the layout, so a tall body scrolls inside the frame.
+:host.cdk-dialog-container ::ng-deep > * {
+  display: contents;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    transition: none;
+  }
+}

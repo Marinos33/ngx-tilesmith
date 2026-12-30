@@ -1,0 +1,27 @@
+:host {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  font-size: var(--ngx-tilesmith-icon-size, 20px);
+  line-height: 1;
+  user-select: none;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--ngx-tilesmith-icon-stroke, 2);
+}
+
+// Until its font has loaded a ligature is a long word: keep it inside the icon's box.
+span {
+  display: block;
+  overflow: hidden;
+  width: 1em;
+  height: 1em;
+  font-size: inherit;
+}

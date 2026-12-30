@@ -1,0 +1,125 @@
+<div class="ngx-tilesmith-container" [class.is-over]="isOver()">
+  @if (isOver() && isSidenavOpen()) {
+    <!-- For the pointer only: from the keyboard, Escape closes the drawer. -->
+    <button
+      type="button"
+      class="ngx-tilesmith-backdrop"
+      tabindex="-1"
+      aria-hidden="true"
+      (click)="isSidenavOpen.set(false)"
+    ></button>
+  }
+
+  <aside
+    #drawer
+    class="ngx-tilesmith-drawer"
+    [class.is-open]="isSidenavOpen()"
+    [class.rail]="railCollapsed()"
+    tabindex="-1"
+    [attr.role]="isOver() ? 'dialog' : null"
+    [attr.aria-modal]="isOver() || null"
+    [attr.aria-label]="isOver() ? title() : null"
+    [cdkTrapFocus]="isOver() && isSidenavOpen()"
+    (keydown.escape)="isOver() && isSidenavOpen.set(false)"
+  >
+    <div class="ngx-tilesmith-sidebar" [class.rail]="railCollapsed()">
+      <div class="ngx-tilesmith-header">
+        @if (showBackArrow() && !railCollapsed()) {
+          <button class="ngx-tilesmith-icon-btn" type="button" (click)="goBack()" [attr.aria-label]="mergedLabels().back">
+            <ngx-tilesmith-icon name="arrow_back" />
+          </button>
+        }
+
+        @if (!railCollapsed()) {
+          <h2 class="ngx-tilesmith-title">
+            @if (titleLink(); as link) {
+              <a class="ngx-tilesmith-title-link" [routerLink]="link">{{ title() }}</a>
+            } @else {
+              {{ title() }}
+            }
+          </h2>
+        }
+
+        @if (showSearchIcon() && !railCollapsed()) {
+          <button
+            type="button"
+            class="ngx-tilesmith-icon-btn"
+            (click)="toggleSearch()"
+            [attr.aria-label]="isSearchVisible() ? mergedLabels().hideSearch : mergedLabels().showSearch"
+            [attr.aria-pressed]="isSearchVisible()"
+          >
+            <ngx-tilesmith-icon [name]="isSearchVisible() ? 'search_off' : 'search'" />
+          </button>
+        }
+
+        @if (collapsible() && !isMobile()) {
+          <button
+            type="button"
+            class="ngx-tilesmith-icon-btn ngx-tilesmith-rail-toggle"
+            (click)="toggleCollapsed()"
+            [ngxTilesmithTooltip]="railLabel()"
+            ngxTilesmithTooltipPosition="right"
+            [attr.aria-label]="railLabel()"
+          >
+            <ngx-tilesmith-icon [name]="railCollapsed() ? 'chevron_right' : 'chevron_left'" />
+          </button>
+        }
+      </div>
+
+      @if (showSearchIcon() && !railCollapsed()) {
+        <div class="ngx-tilesmith-search-collapse" [class.is-open]="isSearchVisible()">
+          <div class="ngx-tilesmith-search">
+            <ngx-tilesmith-icon class="ngx-tilesmith-search-icon" name="search" />
+            <input
+              #searchInput
+              class="ngx-tilesmith-search-input"
+              type="text"
+              autocomplete="off"
+              [attr.aria-label]="searchPlaceholder()"
+              [placeholder]="searchPlaceholder()"
+              [value]="searchValue()"
+              (input)="onSearchChange(searchInput.value)"
+              [tabIndex]="isSearchVisible() ? 0 : -1"
+            />
+            @if (searchValue()) {
+              <button type="button" class="ngx-tilesmith-search-clear" (click)="onSearchChange(''); searchInput.focus()" [attr.aria-label]="mergedLabels().clearSearch">
+                <ngx-tilesmith-icon name="close" />
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="ngx-tilesmith-menu-items" role="navigation" [attr.aria-label]="title()">
+        <ngx-tilesmith-menu-list
+          [items]="menuItems()"
+          [railCollapsed]="railCollapsed()"
+          [searchTerm]="searchValue()"
+          [showTooltips]="showTooltips()"
+          [truncateItemTitle]="truncateItemTitle()"
+          (itemActivated)="onItemActivated($event)"
+          (railExpandRequested)="onRailExpandRequested($event)"
+        />
+      </div>
+
+      @if (bottomText() && !railCollapsed()) {
+        <div class="ngx-tilesmith-bottom-text">{{ bottomText() }}</div>
+      }
+    </div>
+  </aside>
+
+  <div class="ngx-tilesmith-content" cdkScrollable>
+    <ng-content />
+  </div>
+</div>
+
+@if (isMobile() && showMobileToggle()) {
+  <button
+    type="button"
+    class="ngx-tilesmith-mobile-toggle"
+    (click)="toggleSidenav()"
+    [attr.aria-label]="isSidenavOpen() ? mergedLabels().closeMenu : mergedLabels().openMenu"
+  >
+    <ngx-tilesmith-icon [name]="isSidenavOpen() ? 'close' : 'menu'" />
+  </button>
+}

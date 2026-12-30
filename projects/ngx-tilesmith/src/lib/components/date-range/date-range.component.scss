@@ -1,0 +1,114 @@
+@use '../../styles/tilesmith' as ts;
+
+// Tilesmith Date Range. Customizable: `--ngx-tilesmith-dr-{min-width,gap,height,day-size}` and the
+// shared theme tokens.
+
+:host {
+  @include ts.tokens;
+  display: block;
+  // A flex or grid item will not shrink past its content without this, which
+  // would push the control out of a narrow column.
+  min-width: 0;
+  color: var(--_ink);
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+.dr-label {
+  @include ts.label;
+}
+
+.dr-group {
+  display: flex;
+  align-items: center;
+  gap: var(--ngx-tilesmith-dr-gap, 4px);
+  // No floor by default, so the control shrinks with whatever contains it.
+  min-width: var(--ngx-tilesmith-dr-min-width, 0);
+}
+
+.dr-field {
+  @include ts.field-box;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  height: var(--ngx-tilesmith-dr-height, var(--ngx-tilesmith-field-height, 44px));
+  padding: 0 4px 0 12px;
+  font-size: 0.9375rem;
+  transition: border-radius 0.18s ease;
+
+  &:hover:not(.is-disabled) {
+    border-radius: var(--_radius-field-hover);
+  }
+
+  // Two inputs share the box: ring it, not the bare text areas.
+  &.is-open,
+  &:has(.dr-input:focus-visible) {
+    outline: 2px solid var(--_primary);
+    outline-offset: -2px;
+  }
+
+  &.is-invalid {
+    border-color: var(--_danger);
+  }
+
+  &.is-disabled {
+    opacity: 0.5;
+  }
+}
+
+.dr-input {
+  @include ts.bare-input;
+  flex: 1;
+  width: 0;
+  max-width: 7em;
+  font-variant-numeric: tabular-nums;
+
+  &[aria-invalid='true'] {
+    color: var(--_danger);
+    text-decoration: underline wavy;
+    text-underline-offset: 4px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.dr-separator {
+  flex-shrink: 0;
+  margin: 0 8px;
+  color: var(--_muted);
+}
+
+.dr-button {
+  @include ts.icon-button(34px);
+}
+
+// The buttons stay at the end of the box, whatever the room left by the two dates.
+.dr-input + .dr-button {
+  margin-left: auto;
+}
+
+.dr-clear:hover:not(:disabled) {
+  color: var(--_danger);
+}
+
+// On the field's own background, which the hover fill would otherwise blend into.
+.dr-field .dr-button:hover:not(:disabled) {
+  background-color: var(--_surface);
+}
+
+.dr-panel {
+  @include ts.panel;
+  max-width: calc(100vw - 16px);
+  padding: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dr-field {
+    transition: none;
+  }
+}

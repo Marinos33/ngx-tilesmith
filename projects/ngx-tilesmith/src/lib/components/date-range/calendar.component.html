@@ -1,0 +1,60 @@
+<div class="cal-head">
+  <button type="button" class="cal-nav" [disabled]="!canGo(-12)" [attr.aria-label]="labels().previousYear" (click)="go(-12)">
+    <ngx-tilesmith-icon name="keyboard_double_arrow_left" />
+  </button>
+  <button type="button" class="cal-nav" [disabled]="!canGo(-1)" [attr.aria-label]="labels().previousMonth" (click)="go(-1)">
+    <ngx-tilesmith-icon name="chevron_left" />
+  </button>
+  <span class="cal-title" aria-live="polite" [id]="titleId">{{ title() }}</span>
+  <button type="button" class="cal-nav" [disabled]="!canGo(1)" [attr.aria-label]="labels().nextMonth" (click)="go(1)">
+    <ngx-tilesmith-icon name="chevron_right" />
+  </button>
+  <button type="button" class="cal-nav" [disabled]="!canGo(12)" [attr.aria-label]="labels().nextYear" (click)="go(12)">
+    <ngx-tilesmith-icon name="keyboard_double_arrow_right" />
+  </button>
+</div>
+
+<table class="cal-grid" role="grid" [attr.aria-labelledby]="titleId" (mouseleave)="hovered.set(null)">
+  <thead>
+    <tr>
+      @for (weekday of weekdays(); track $index) {
+        <th scope="col" [attr.abbr]="weekday.long">{{ weekday.short }}</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (week of weeks(); track $index) {
+      <tr>
+        @for (day of week; track $index) {
+          @if (day) {
+            <td
+              role="gridcell"
+              [class.is-between]="day.isBetween"
+              [class.is-start]="day.isStart"
+              [class.is-end]="day.isEnd"
+              [attr.aria-selected]="day.isStart || day.isEnd || day.isBetween"
+            >
+              <button
+                type="button"
+                class="cal-day"
+                [class.is-today]="day.isToday"
+                [tabindex]="isActive(day.date) ? 0 : -1"
+                [attr.cdkFocusInitial]="isActive(day.date) ? '' : null"
+                [attr.aria-label]="day.label"
+                [attr.aria-current]="day.isToday ? 'date' : null"
+                [attr.aria-disabled]="day.disabled || null"
+                (keydown)="onKeydown($event)"
+                (mouseenter)="hovered.set(day.date)"
+                (click)="pick(day)"
+              >
+                {{ day.date.getDate() }}
+              </button>
+            </td>
+          } @else {
+            <td></td>
+          }
+        }
+      </tr>
+    }
+  </tbody>
+</table>

@@ -1,0 +1,130 @@
+<section class="hero">
+  <div>
+    <h1>Components cut like tiles</h1>
+    <p>
+      Tilesmith is an Angular component library with a geometric look of its own. {{ count }} component pages, built on
+      the CDK and Angular Aria, without Angular Material.
+    </p>
+    <div class="hero-actions">
+      <a ngxTilesmithButton href="#getting-started">Get started</a>
+      <a ngxTilesmithButton="outline" href="#components">Browse components</a>
+    </div>
+  </div>
+  <ngx-tilesmith-pattern [rows]="4" [columns]="8" [tileSize]="60" [seed]="11" />
+</section>
+
+<section id="showcase" aria-labelledby="showcase-title">
+  <h2 id="showcase-title">At work</h2>
+  <p class="lead">Real components, wired together. Add an order and it lands in the list.</p>
+
+  <div class="showcase">
+    <form class="card" [formGroup]="form" (ngSubmit)="order()">
+      <h3>New order</h3>
+      <ngx-tilesmith-text-field
+        label="Client"
+        placeholder="Nakamura Textiles"
+        formControlName="client"
+        [required]="true"
+        [error]="form.controls.client.touched && form.controls.client.invalid ? 'Enter a client.' : ''"
+      />
+      <ngx-tilesmith-select-lookup label="Tile" valueKey="id" displayKey="name" formControlName="tile" [items]="tiles" [allowNone]="false" />
+      <ngx-tilesmith-radio-group label="Delivery" layout="row" formControlName="delivery" [options]="deliveries" />
+      <ngx-tilesmith-switch formControlName="sample">Send a sample first</ngx-tilesmith-switch>
+      <button type="submit" ngxTilesmithButton [loading]="saving()">Add the order</button>
+    </form>
+
+    <div class="card">
+      <ngx-tilesmith-tabs label="Orders">
+        <ngx-tilesmith-tab label="Orders" [badge]="total()">
+          <div class="orders">
+            <ngx-tilesmith-grid title="Latest orders" [data]="orders()" [columns]="columns" [totalItemsCount]="total()" [showRefreshButton]="false" [enableColumnResizing]="false">
+              <ng-template ngxTilesmithCellDef="status" [ngxTilesmithCellDefFor]="orders()" let-row let-value="value">
+                <ngx-tilesmith-status [fill]="statuses[row.status].fill" [tone]="statuses[row.status].tone">{{ value }}</ngx-tilesmith-status>
+              </ng-template>
+            </ngx-tilesmith-grid>
+          </div>
+        </ngx-tilesmith-tab>
+        <ngx-tilesmith-tab label="Returns">
+          <ngx-tilesmith-empty-state title="No returns" message="Broken tiles sent back by a client show up here." [pattern]="true" />
+        </ngx-tilesmith-tab>
+      </ngx-tilesmith-tabs>
+    </div>
+  </div>
+</section>
+
+<section id="theme" aria-labelledby="theme-title">
+  <h2 id="theme-title">Make it yours</h2>
+  <p class="lead">
+    The look is a handful of CSS variables. Pick a ready-made theme with the palette button of the header, or change them here and every page of this demo follows; text stays readable
+    whatever colour you pick.
+  </p>
+  <app-theme-editor />
+</section>
+
+<section id="getting-started" aria-labelledby="getting-started-title">
+  <h2 id="getting-started-title">Getting started</h2>
+    <div class="code-examples">
+      <div class="code-block">
+        <h3>Installation</h3>
+        <pre><code>npm install ngx-tilesmith</code></pre>
+      </div>
+
+      <div class="code-block">
+        <h3>Basic Usage</h3>
+        <pre><code>import &#123; TilesmithGridComponent &#125; from 'ngx-tilesmith';
+
+@Component(&#123;
+  imports: [TilesmithGridComponent],
+  template: &#96;
+    &lt;ngx-tilesmith-grid
+      [data]="myData"
+      [columns]="myColumns"
+      [actions]="myActions"&gt;
+    &lt;/ngx-tilesmith-grid&gt;
+  &#96;
+&#125;)
+export class MyComponent &#123;&#125;</code></pre>
+      </div>
+    </div>
+
+    <div class="theme-download">
+      <h3>Theme</h3>
+      <p>
+        The components bring their own look and need no global stylesheet. Colours, corners and
+        fonts are CSS variables: set the ones you want to change on <code>:root</code>, on a
+        section or on a single component. This file lists the shared ones with their values.
+      </p>
+
+      <div class="theme-download-actions">
+        <a ngxTilesmithButton href="assets/theme/tilesmith-theme.css" download="tilesmith-theme.css">
+          <ngx-tilesmith-icon name="download" />
+          tilesmith-theme.css
+        </a>
+      </div>
+
+      <p class="theme-download-note">
+        For the dark values, set <code>color-scheme: dark</code>, or the class
+        <code>dark-theme</code>, on the page. The header's theme switch toggles that class on
+        <code>&lt;html&gt;</code>.
+      </p>
+    </div>
+</section>
+
+<section id="components" aria-labelledby="components-title">
+  <h2 id="components-title">Components</h2>
+  <div class="groups">
+    @for (group of groups; track group.name) {
+      <div>
+        <h3><ngx-tilesmith-icon [name]="group.icon" /> {{ group.name }}</h3>
+        <ul>
+          @for (page of group.pages; track page.path) {
+            <li>
+              <a [routerLink]="['/components', page.path]">{{ page.name }}</a>
+              <span>{{ page.summary }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+</section>

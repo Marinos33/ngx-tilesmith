@@ -1,0 +1,61 @@
+<section id="theme-switcher-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Theme Switcher</h1>
+    <p class="section-description">A button that changes the look of the whole application: colours, corners and font. {{ themes.length }} themes are included, each with a light and a dark version.</p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Theme switcher feature highlights">
+    <li>{{ themes.length }} ready-made themes</li>
+    <li>Your own themes</li>
+    <li>Remembered on the next visit</li>
+    <li>Light and dark</li>
+  </ul>
+
+  <div class="demo-card">
+    <h2>Live demo</h2>
+    <p class="demo-card-description">The same button is in the header of this demo. Current theme: <strong id="theme-current">{{ service.current().name }}</strong>.</p>
+    <div class="demo-row">
+      <ngx-tilesmith-theme-switcher [showName]="true" />
+      <ngx-tilesmith-theme-switcher label="Theme, icon only" />
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <h2>Themes included</h2>
+    <p class="demo-card-description">Or call <code>TilesmithThemes.use()</code> from your code, as these buttons do.</p>
+    <div class="demo-row">
+      @for (theme of themes; track theme.id) {
+        <button
+          type="button"
+          [ngxTilesmithButton]="service.current().id === theme.id ? 'solid' : 'outline'"
+          [attr.aria-pressed]="service.current().id === theme.id"
+          (click)="service.use(theme)"
+        >
+          {{ theme.name }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <h2>Usage</h2>
+    <div class="code-example">
+      <pre><code>{{ usage }}</code></pre>
+    </div>
+    <div class="code-example">
+      <pre><code>{{ usageTs }}</code></pre>
+    </div>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>API reference</h2>
+    <app-api-table heading="Inputs" [rows]="inputs" />
+    <app-api-table heading="Outputs" [rows]="outputs" />
+    <app-api-table heading="TilesmithThemes service" [rows]="serviceRows" />
+    <h3>Notes</h3>
+    <ul>
+      <li>The variables are set on <code>&lt;html&gt;</code>, over those of a stylesheet. One set on a section or a component still wins there.</li>
+      <li>Light or dark stays a separate choice, made by the switch of <code>ngx-tilesmith-header</code>.</li>
+    </ul>
+  </div>
+</section>

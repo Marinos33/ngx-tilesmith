@@ -1,0 +1,68 @@
+<section id="master-detail-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Master Detail</h1>
+    <p class="section-description">A grid whose rows open on a second grid: an order and its lines, a client and its invoices.</p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Master detail feature highlights">
+    <li>Loaded when first opened</li>
+    <li>Loading, empty and error states</li>
+    <li>One row open, or several</li>
+    <li>Sorting in both grids</li>
+    <li>Cards on a phone</li>
+  </ul>
+
+  <div class="demo-card">
+    <h2>Live demo</h2>
+    <p class="demo-card-description">
+      Click a row, or its arrow, to see its lines. Order #1044 has none, and #1045 fails once so that you can try again.
+      Requests sent: <strong id="master-detail-requests">{{ requests() }}</strong>.
+    </p>
+
+    <div class="demo-row">
+      <ngx-tilesmith-switch [(checked)]="singleOpen">One row open at a time</ngx-tilesmith-switch>
+    </div>
+
+    <div class="demo-row-after">
+      <ngx-tilesmith-master-detail
+        title="Orders"
+        [headingLevel]="3"
+        [data]="orders"
+        [columns]="columns"
+        [details]="linesOf"
+        [detailColumns]="lineColumns"
+        [detailTitle]="titleOf"
+        [singleOpen]="singleOpen()"
+      >
+        <ng-template ngxTilesmithCellDef="status" [ngxTilesmithCellDefFor]="orders" let-row let-value="value">
+          <ngx-tilesmith-status [fill]="statuses[row.status].fill" [tone]="statuses[row.status].tone">{{ value }}</ngx-tilesmith-status>
+        </ng-template>
+        <ng-template ngxTilesmithDetailCellDef="inStock" let-value="value">
+          <ngx-tilesmith-status [fill]="value === 'In stock' ? 'full' : 'quarter'">{{ value }}</ngx-tilesmith-status>
+        </ng-template>
+      </ngx-tilesmith-master-detail>
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <h2>Usage</h2>
+    <div class="code-example">
+      <pre><code>{{ usage }}</code></pre>
+    </div>
+    <div class="code-example">
+      <pre><code>{{ usageTs }}</code></pre>
+    </div>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>API reference</h2>
+    <app-api-table heading="Inputs" [rows]="inputs" />
+    <app-api-table heading="Outputs" [rows]="outputs" />
+    <app-api-table heading="CSS variables" [rows]="variables" />
+    <h3>Notes</h3>
+    <ul>
+      <li>For free content under a row rather than a grid, use <code>ngxTilesmithDetailDef</code> in <code>ngx-tilesmith-grid</code>.</li>
+      <li><code>toggle(row)</code> and <code>closeAll()</code> open and close rows from your code.</li>
+    </ul>
+  </div>
+</section>

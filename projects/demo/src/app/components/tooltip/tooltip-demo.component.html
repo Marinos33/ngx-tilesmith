@@ -1,0 +1,41 @@
+<section id="tooltip-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Tooltip</h1>
+    <p class="section-description">A short hint that appears on hover and on keyboard focus, and goes with Escape.</p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Tooltip feature highlights">
+    <li>Hover and focus</li>
+    <li>Flips at the screen edge</li>
+    <li>Read by screen readers</li>
+  </ul>
+
+  <div class="demo-card">
+    <h2>Live demo</h2>
+    <p class="demo-card-description">Move over the buttons, or reach them with Tab.</p>
+    <div class="demo-row">
+      <button type="button" ngxTilesmithButton="outline" ngxTilesmithTooltip="Sends it to the client too">Validate</button>
+      <button type="button" ngxTilesmithButton="outline" ngxTilesmithTooltip="Opens beside the button" ngxTilesmithTooltipPosition="right">On the right</button>
+      <button type="button" ngxTilesmithButton="icon" aria-label="Refresh" ngxTilesmithTooltip="Refresh">
+        <ngx-tilesmith-icon name="refresh" />
+      </button>
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <h2>Usage</h2>
+    <div class="code-example">
+      <pre><code>{{ usage }}</code></pre>
+    </div>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>API reference</h2>
+    <app-api-table heading="Inputs" [rows]="inputs" />
+    <h3>Notes</h3>
+    <ul>
+      <li>A touch screen has no hover: never put there what the page can't be used without.</li>
+      <li>The text describes the element. When it repeats the <code>aria-label</code>, it is read once only.</li>
+    </ul>
+  </div>
+</section>

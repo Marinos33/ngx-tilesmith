@@ -1,0 +1,111 @@
+@use '../../styles/tilesmith' as ts;
+
+// Reads the theme tokens of the date range it is rendered in.
+
+:host {
+  --_day: var(--ngx-tilesmith-dr-day-size, 38px);
+
+  display: block;
+}
+
+.cal-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.cal-nav {
+  @include ts.icon-button(34px);
+}
+
+.cal-title {
+  @include ts.heading;
+  flex: 1;
+  text-align: center;
+  font-size: 0.875rem;
+
+  // Month names start in lower case in many languages.
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+.cal-grid {
+  border-spacing: 0 2px;
+  border-collapse: separate;
+  font-variant-numeric: tabular-nums;
+
+  th {
+    padding: 4px 0;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--_muted);
+    text-align: center;
+  }
+
+  td {
+    width: var(--_day);
+    height: var(--_day);
+    padding: 0;
+  }
+}
+
+.is-between {
+  background-color: var(--_selected);
+}
+
+.cal-day {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--_ink);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--_field);
+  }
+
+  &:focus-visible {
+    @include ts.focus-ring(-5px);
+  }
+
+  &[aria-disabled='true'] {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  &.is-today {
+    font-weight: 700;
+  }
+
+  // An underline, so today still shows when it is part of the range. The focus ring takes its place.
+  &.is-today:not(:focus-visible) {
+    box-shadow: inset 0 -3px 0 0 var(--_accent);
+  }
+}
+
+// The two ends are the first and last tiles of the row they open and close.
+.is-start > .cal-day,
+.is-end > .cal-day {
+  background-color: var(--_primary);
+  color: var(--_on-primary);
+  font-weight: 700;
+}
+
+.is-start > .cal-day {
+  border-radius: var(--ngx-tilesmith-dr-start-radius, 14px 0 0 0);
+}
+
+.is-end > .cal-day {
+  border-radius: var(--ngx-tilesmith-dr-end-radius, 0 0 14px 0);
+}
+
+.is-start.is-end > .cal-day {
+  border-radius: var(--ngx-tilesmith-dr-single-radius, 14px 0 14px 0);
+}

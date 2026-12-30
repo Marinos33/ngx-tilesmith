@@ -1,0 +1,21 @@
+@use '../../styles/tilesmith' as ts;
+
+:host {
+  @include ts.tokens;
+  display: block;
+  max-width: 260px;
+  padding: 6px 10px;
+  // The border keeps the bubble visible over a bar of its own colour.
+  border: 1px solid color-mix(in srgb, var(--_on-bar) 40%, transparent);
+  border-radius: var(--_radius-mark);
+  background-color: var(--_bar);
+  color: var(--_on-bar);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}

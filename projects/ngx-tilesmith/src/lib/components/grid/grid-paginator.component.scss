@@ -1,0 +1,87 @@
+@use '../../styles/tilesmith' as ts;
+
+// Reads the theme tokens of the grid it is rendered in.
+
+:host {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 20px;
+  min-height: 52px;
+  box-sizing: border-box;
+  padding: 6px 12px 6px 16px;
+  font-size: 0.8125rem;
+  color: var(--_muted);
+}
+
+.pg-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pg-select {
+  position: relative;
+  display: inline-grid;
+
+  select {
+    @include ts.field-box;
+    appearance: none;
+    height: 34px;
+    padding: 0 30px 0 10px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:focus-visible {
+      @include ts.focus-ring;
+    }
+  }
+
+  option {
+    background-color: var(--_surface);
+    color: var(--_ink);
+  }
+
+  ngx-tilesmith-icon {
+    --ngx-tilesmith-icon-size: 16px;
+
+    position: absolute;
+    top: 9px;
+    right: 8px;
+    color: var(--_ink);
+    pointer-events: none;
+  }
+}
+
+// One line on a phone: the size without its label, and the two buttons used most.
+@media (max-width: 600px) {
+  :host {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    padding: 6px 4px 6px 12px;
+  }
+
+  .pg-size label {
+    @include ts.visually-hidden;
+  }
+
+  .pg-edge {
+    display: none;
+  }
+}
+
+.pg-range {
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-buttons {
+  display: flex;
+}
+
+.pg-button {
+  @include ts.icon-button;
+  color: var(--_ink);
+}

@@ -1,0 +1,33 @@
+.ms-demo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  align-items: start;
+  max-width: 640px;
+}
+
+.ms-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  margin: 24px 0 0;
+  padding-top: 16px;
+  border-top: 2px solid var(--ngx-tilesmith-field);
+
+  dt {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ngx-tilesmith-muted);
+  }
+
+  dd {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+    // The stock figure changes as options are picked; tabular figures stop the
+    // row reflowing on every keystroke-sized update.
+    font-variant-numeric: tabular-nums;
+    color: var(--ngx-tilesmith-ink);
+  }
+}

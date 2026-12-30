@@ -1,0 +1,567 @@
+<div class="ngx-tilesmith-table-container" [class.resizing]="isColumnResizing()">
+  <div class="ngx-tilesmith-table-header">
+    @if (title()) {
+      <h2 class="ngx-tilesmith-table-title" [attr.aria-level]="headingLevel()">{{ title() }}</h2>
+    }
+
+    <div class="ngx-tilesmith-toolbar" [class.is-compact]="showsCards()">
+      <div class="ngx-tilesmith-filter-bar">
+        @if (showSearchBar()) {
+          <div class="ngx-tilesmith-search-field">
+            <ngx-tilesmith-icon class="ngx-tilesmith-search-icon" name="search" />
+            <input
+              type="text"
+              [placeholder]="mergedLabels().searchPlaceholder"
+              [attr.aria-label]="mergedLabels().searchPlaceholder"
+              #search
+              [value]="searchTerm()"
+              (input)="updateSearchTerm(search.value)"
+            />
+            @if (searchTerm()) {
+              <button
+                type="button"
+                class="ngx-tilesmith-icon-btn ngx-tilesmith-search-clear"
+                (click)="updateSearchTerm(''); search.focus()"
+                [attr.aria-label]="mergedLabels().clearSearchLabel"
+              >
+                <ngx-tilesmith-icon name="clear" />
+              </button>
+            }
+          </div>
+        }
+
+        @if (showsCards() && hasFoldedFields()) {
+          <button
+            type="button"
+            class="ngx-tilesmith-icon-btn ngx-tilesmith-fields-toggle"
+            [attr.aria-label]="foldedFieldsLabel()"
+            [attr.aria-expanded]="foldedFieldsOpen()"
+            [attr.aria-controls]="foldedFieldsId"
+            (click)="foldedFieldsOpen.set(!foldedFieldsOpen())"
+          >
+            <ngx-tilesmith-icon name="filter_list" />
+            @if (foldedFilterCount() > 0) {
+              <span class="ngx-tilesmith-fields-count" aria-hidden="true">{{ foldedFilterCount() }}</span>
+            }
+          </button>
+        }
+
+        <div class="ngx-tilesmith-fields" [id]="foldedFieldsId" [class.is-open]="foldedFieldsOpen()">
+          @if (showFilter() && filterOptions().length) {
+            <!-- The searchable dropdown is `ngx-tilesmith-select-lookup`'s job, so the grid
+                 no longer carries its own copy of the search box, the filtering and
+                 the keydown handling. -->
+            <ngx-tilesmith-select-lookup
+              class="ngx-tilesmith-filter-select"
+              [label]="mergedLabels().filterLabel"
+              [items]="filterOptions()"
+              [valueKey]="filterOptionValue"
+              displayKey="label"
+              [allowNone]="false"
+              [searchable]="showFilterSearch()"
+              [searchPlaceholder]="mergedLabels().filterSearchPlaceholder"
+              [emptyText]="mergedLabels().filterNoResultsText"
+              [noneLabel]="mergedLabels().filterNoneText"
+              [initialValue]="selectedFilter()"
+              [labels]="{ clearSearch: mergedLabels().clearSearchLabel }"
+              (selectionChange)="updateSelectedFilter($any($event))"
+            />
+          }
+
+          @if (showDateRangeFilter()) {
+            <!-- The date range is `ngx-tilesmith-date-range`'s job now, so the grid no
+                 longer carries its own copy of the field, the clear button and
+                 the picker wiring. -->
+            <ngx-tilesmith-date-range
+              class="ngx-tilesmith-date-range-field"
+              [label]="dateRangeLabel()"
+              [startDate]="startDate()"
+              [endDate]="endDate()"
+              [startPlaceholder]="mergedLabels().startDatePlaceholder"
+              [endPlaceholder]="mergedLabels().endDatePlaceholder"
+              [clearTooltip]="mergedLabels().clearDateTooltip"
+              [presets]="dateRangePresets()"
+              [labels]="mergedLabels().dateRangeLabels"
+              (rangeChange)="updateDateRange($event)"
+            />
+          }
+
+          @if (showsCards() && sortableColumns().length > 0) {
+            <div class="ngx-tilesmith-sort-field">
+              <label [attr.for]="sortFieldId">{{ mergedLabels().sortLabel }}</label>
+              <span class="ngx-tilesmith-sort-select">
+                <select #sort [id]="sortFieldId" (change)="onSortFieldChange(+sort.value)">
+                  <option value="-1">{{ mergedLabels().sortNoneText }}</option>
+                  @for (choice of sortChoices(); track $index) {
+                    <option [value]="$index" [selected]="choice.selected">{{ choice.label }}</option>
+                  }
+                </select>
+                <ngx-tilesmith-icon name="expand_more" />
+              </span>
+            </div>
+          }
+        </div>
+
+        <!-- Slot for `<ngx-tilesmith-filter-panel ngxTilesmithGridFilters>`. -->
+        <ng-content select="[ngxTilesmithGridFilters]" />
+      </div>
+
+      <div class="ngx-tilesmith-actions-bar">
+        @if (columnsAreCustomized() && !showsCards()) {
+          <button
+            type="button"
+            class="ngx-tilesmith-icon-btn"
+            (click)="resetColumns()"
+            [ngxTilesmithTooltip]="mergedLabels().resetColumnsTooltip"
+            [attr.aria-label]="mergedLabels().resetColumnsTooltip"
+          >
+            <ngx-tilesmith-icon name="restart_alt" />
+          </button>
+        }
+
+        @if (showRefreshButton()) {
+          <button
+            type="button"
+            class="ngx-tilesmith-icon-btn"
+            [ngxTilesmithTooltip]="mergedLabels().refreshTooltip"
+            [attr.aria-label]="mergedLabels().refreshTooltip"
+            (click)="onRefreshClick()"
+            [disabled]="isLoading()"
+          >
+            <ngx-tilesmith-icon name="refresh" />
+          </button>
+        }
+
+        @if (showRemoveButton()) {
+          <button
+            type="button"
+            class="ngx-tilesmith-icon-btn ngx-tilesmith-icon-btn-danger"
+            [ngxTilesmithTooltip]="mergedLabels().deleteTooltip"
+            [attr.aria-label]="mergedLabels().deleteTooltip"
+            (click)="onRemoveClick()"
+            [disabled]="isLoading()"
+          >
+            <ngx-tilesmith-icon name="delete" />
+          </button>
+        }
+
+        @if (showAddButton()) {
+          <button
+            type="button"
+            ngxTilesmithButton
+            class="ngx-tilesmith-add-btn"
+            (click)="onAddClick()"
+            [disabled]="isLoading()"
+          >
+            <ngx-tilesmith-icon name="add" />
+            <span class="ngx-tilesmith-add-label">{{ mergedLabels().addTooltip }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Progress bar instead of a blocking overlay: the grid stays readable while data refreshes.
+         Pinned over the header's bottom border so it reserves no space when idle. -->
+    <div class="ngx-tilesmith-progress-slot">
+      @if (isLoading()) {
+        <div class="ngx-tilesmith-progress" role="progressbar" [attr.aria-label]="mergedLabels().loadingLabel"></div>
+      }
+    </div>
+  </div>
+
+  <!-- Focusable region: the table can be wider than this wrapper, and cells
+       aren't focusable, so without a tab stop here off-screen columns are
+       unreachable by keyboard. -->
+  <div
+    class="ngx-tilesmith-table-wrapper"
+    tabindex="0"
+    role="region"
+    [attr.aria-label]="mergedLabels().tableScrollRegionLabel"
+    (scroll)="onScroll($event)"
+  >
+    @if (showsCards()) {
+      @if (showSelectionColumn() && rows().length > 0) {
+        <label class="ngx-tilesmith-check ngx-tilesmith-check-all">
+          <input
+            #all
+            type="checkbox"
+            [checked]="selection().hasValue() && isAllSelected()"
+            [indeterminate]="selection().hasValue() && !isAllSelected()"
+            (change)="toggleAllRows(); all.checked = isAllSelected()"
+          />
+          {{ mergedLabels().selectAllAriaLabel }}
+        </label>
+      }
+
+      <ul class="ngx-tilesmith-cards" role="list">
+        @for (row of rows(); track row) {
+          <li
+            class="ngx-tilesmith-card"
+            [class.ngx-tilesmith-clickable-row]="rowsAreClickable()"
+            [class.ngx-tilesmith-row-selected]="showSelectionColumn() && selection().isSelected(row)"
+          >
+            <div
+              class="ngx-tilesmith-card-row"
+              [attr.role]="rowsAreClickable() ? 'group' : null"
+              [attr.aria-label]="rowsAreClickable() ? rowName(row) || null : null"
+              [attr.aria-keyshortcuts]="rowsAreClickable() ? 'Enter' : null"
+              [attr.data-row-index]="$index"
+              [attr.tabindex]="rowTabIndex($index)"
+              (focus)="activeRow.set($index)"
+              (keydown)="onRowKeydown($event, row, $index)"
+              (click)="onRowClick(row, $event)"
+            >
+              @if (showSelectionColumn()) {
+                <label class="ngx-tilesmith-check">
+                  <input
+                    type="checkbox"
+                    [attr.aria-label]="withRowName(mergedLabels().selectRowAriaLabel, row)"
+                    [checked]="selection().isSelected(row)"
+                    (change)="toggleRowSelection(row)"
+                  />
+                </label>
+              }
+
+              <div class="ngx-tilesmith-card-body">
+                <div class="ngx-tilesmith-card-main">
+                  <div class="ngx-tilesmith-card-start">
+                    @for (column of cardColumns().title; track column.columnDef) {
+                      <div class="ngx-tilesmith-card-title">
+                        <ng-container [ngTemplateOutlet]="cell" [ngTemplateOutletContext]="{ $implicit: row, column: column }" />
+                      </div>
+                    }
+                    @if (cardColumns().subtitle.length > 0) {
+                      <div class="ngx-tilesmith-card-subtitle">
+                        @for (column of cardColumns().subtitle; track column.columnDef) {
+                          <span class="ngx-tilesmith-card-part">
+                            <ng-container [ngTemplateOutlet]="cell" [ngTemplateOutletContext]="{ $implicit: row, column: column }" />
+                          </span>
+                        }
+                      </div>
+                    }
+                  </div>
+
+                  @if (cardColumns().end.length > 0) {
+                    <div class="ngx-tilesmith-card-end">
+                      @for (column of cardColumns().end; track column.columnDef) {
+                        <span>
+                          <ng-container [ngTemplateOutlet]="cell" [ngTemplateOutletContext]="{ $implicit: row, column: column }" />
+                        </span>
+                      }
+                    </div>
+                  }
+                </div>
+
+                @if (cardColumns().detail.length > 0) {
+                  <dl class="ngx-tilesmith-card-details">
+                    @for (column of cardColumns().detail; track column.columnDef) {
+                      <div>
+                        <dt>{{ column.header }}</dt>
+                        <dd>
+                          <ng-container [ngTemplateOutlet]="cell" [ngTemplateOutletContext]="{ $implicit: row, column: column }" />
+                        </dd>
+                      </div>
+                    }
+                  </dl>
+                }
+              </div>
+
+              @if (hasDetail() || getVisibleActions(row).length > 0) {
+                <div class="ngx-tilesmith-card-actions ngx-tilesmith-action-buttons">
+                  @if (hasDetail()) {
+                    <ng-container [ngTemplateOutlet]="expandButton" [ngTemplateOutletContext]="{ $implicit: row }" />
+                  }
+                  <ng-container [ngTemplateOutlet]="rowActions" [ngTemplateOutletContext]="{ $implicit: row }" />
+                </div>
+              }
+            </div>
+
+            @if (hasDetail() && isExpanded(row)) {
+              <div class="ngx-tilesmith-card-detail">
+                <ng-container [ngTemplateOutlet]="detailTemplate()" [ngTemplateOutletContext]="detailContext(row)" />
+              </div>
+            }
+          </li>
+        } @empty {
+          <li><ng-container [ngTemplateOutlet]="noData" /></li>
+        }
+      </ul>
+    } @else {
+      <table
+        cdk-table
+        [dataSource]="rows()"
+        multiTemplateDataRows
+        class="ngx-tilesmith-table"
+        [style.min-width]="tableMinWidth()"
+        cdkDropList
+        cdkDropListOrientation="horizontal"
+        [cdkDropListData]="reorderableColumns()"
+        (cdkDropListDropped)="drop($event)"
+      >
+        @if (showSelectionColumn()) {
+          <ng-container cdkColumnDef="select">
+            <th cdk-header-cell *cdkHeaderCellDef class="ngx-tilesmith-checkbox-column">
+              <label class="ngx-tilesmith-check">
+                <input
+                  #all
+                  type="checkbox"
+                  [attr.aria-label]="mergedLabels().selectAllAriaLabel"
+                  [checked]="selection().hasValue() && isAllSelected()"
+                  [indeterminate]="selection().hasValue() && !isAllSelected()"
+                  (change)="toggleAllRows(); all.checked = isAllSelected()"
+                />
+              </label>
+            </th>
+            <td cdk-cell *cdkCellDef="let row" class="ngx-tilesmith-checkbox-column">
+              <label class="ngx-tilesmith-check">
+                <input
+                  type="checkbox"
+                  [attr.aria-label]="withRowName(mergedLabels().selectRowAriaLabel, row)"
+                  [checked]="selection().isSelected(row)"
+                  (change)="toggleRowSelection(row)"
+                />
+              </label>
+            </td>
+          </ng-container>
+        }
+
+        @for (column of reorderableColumns(); track trackByColumnDef($index, column)) {
+          <ng-container [cdkColumnDef]="column.columnDef">
+            <!-- The preview stays in the row, where the theme variables still reach it. -->
+            <th
+              cdk-header-cell
+              cdkDrag
+              cdkDragPreviewContainer="parent"
+              [cdkDragStartDelay]="dragStartDelay"
+              [cdkDragDisabled]="isColumnResizing()"
+              *cdkHeaderCellDef
+              [style.width]="column.width || 'auto'"
+              [style.text-align]="column.align || 'left'"
+              [attr.aria-sort]="ariaSort(column)"
+              [class.ngx-tilesmith-resizable-header]="enableColumnResizing()"
+              [attr.tabindex]="column.sortable ? null : 0"
+              [attr.aria-keyshortcuts]="columnShortcuts()"
+              (keydown)="onHeaderKeydown($event, column)"
+            >
+              @if (column.sortable) {
+                <button
+                  type="button"
+                  class="ngx-tilesmith-sort"
+                  [class.is-sorted]="sortDirection(column) !== ''"
+                  [class.is-descending]="sortDirection(column) === 'desc'"
+                  [class.ngx-tilesmith-align-center]="column.align === 'center'"
+                  [class.ngx-tilesmith-align-right]="column.align === 'right'"
+                  (click)="toggleSort(column)"
+                >
+                  <span class="ngx-tilesmith-sort-label">{{ column.header }}</span>
+                  <ngx-tilesmith-icon class="ngx-tilesmith-sort-arrow" name="arrow_upward" />
+                </button>
+              } @else {
+                {{ column.header }}
+              }
+              @if (enableColumnResizing()) {
+                <div
+                  class="ngx-tilesmith-resize-handle"
+                  (pointerdown)="startResize($event, column.columnDef)"
+                  (touchstart)="$event.stopPropagation()"
+                  [title]="mergedLabels().resizeColumnTitle"
+                ></div>
+              }
+            </th>
+            <td
+              cdk-cell
+              *cdkCellDef="let element"
+              [style.width]="column.width || 'auto'"
+              [style.text-align]="column.align || 'left'"
+              [class.ngx-tilesmith-first-column]="isFirstColumn(column)"
+            >
+              <ng-container [ngTemplateOutlet]="cell" [ngTemplateOutletContext]="{ $implicit: element, column: column }" />
+            </td>
+          </ng-container>
+        }
+
+        <ng-container cdkColumnDef="expand">
+          <th cdk-header-cell *cdkHeaderCellDef class="ngx-tilesmith-expand-column">
+            <span class="ngx-tilesmith-visually-hidden">{{ mergedLabels().toggleDetailsLabel }}</span>
+          </th>
+          <td cdk-cell *cdkCellDef="let element" class="ngx-tilesmith-expand-column">
+            <ng-container [ngTemplateOutlet]="expandButton" [ngTemplateOutletContext]="{ $implicit: element }" />
+          </td>
+        </ng-container>
+
+        <ng-container cdkColumnDef="expandedDetail">
+          <td cdk-cell *cdkCellDef="let element" class="ngx-tilesmith-detail-cell" [attr.colspan]="displayedColumns().length">
+            @if (isExpanded(element)) {
+              <div class="ngx-tilesmith-detail-content">
+                <ng-container
+                  [ngTemplateOutlet]="detailTemplate()"
+                  [ngTemplateOutletContext]="detailContext(element)"
+                />
+              </div>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container cdkColumnDef="actions">
+          <th
+            cdk-header-cell
+            *cdkHeaderCellDef
+            [style.width]="actionsColumnWidth()"
+            [style.text-align]="actionsColumnAlign()"
+          >
+            {{ mergedLabels().actionsColumnHeader }}
+          </th>
+          <td
+            cdk-cell
+            *cdkCellDef="let element"
+            class="ngx-tilesmith-action-buttons"
+            [style.width]="actionsColumnWidth()"
+            [style.text-align]="actionsColumnAlign()"
+          >
+            <ng-container [ngTemplateOutlet]="rowActions" [ngTemplateOutletContext]="{ $implicit: element }" />
+          </td>
+        </ng-container>
+
+        <tr cdk-header-row *cdkHeaderRowDef="displayedColumns(); sticky: stickyHeader()"></tr>
+        <tr
+          cdk-row
+          *cdkRowDef="let row; let index = dataIndex; columns: displayedColumns()"
+          [attr.aria-keyshortcuts]="rowsAreClickable() ? 'Enter' : null"
+          [attr.data-row-index]="index"
+          [attr.tabindex]="rowTabIndex(index)"
+          (focus)="activeRow.set(index)"
+          (keydown)="onRowKeydown($event, row, index)"
+          (click)="onRowClick(row, $event)"
+          [class.ngx-tilesmith-clickable-row]="rowsAreClickable()"
+          [class.ngx-tilesmith-row-expanded]="isExpanded(row)"
+          [class.ngx-tilesmith-row-selected]="showSelectionColumn() && selection().isSelected(row)"
+        ></tr>
+        <tr
+          cdk-row
+          *cdkRowDef="let row; columns: detailColumns; when: hasDetailRow"
+          class="ngx-tilesmith-detail-row"
+          [class.ngx-tilesmith-detail-row--open]="isExpanded(row)"
+        ></tr>
+
+        <tr class="cdk-row" *cdkNoDataRow>
+          <td class="cdk-cell ngx-tilesmith-no-data-cell" [attr.colspan]="displayedColumns().length">
+            <ng-container [ngTemplateOutlet]="noData" />
+          </td>
+        </tr>
+      </table>
+    }
+  </div>
+
+  @if (showPaginator()) {
+    <ngx-tilesmith-grid-paginator
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [length]="totalItemsCount()"
+      [pageSizeOptions]="pageSizeOptions()"
+      [labels]="mergedLabels()"
+      (pageChange)="onPageChange($event)"
+    />
+  }
+</div>
+
+<span class="ngx-tilesmith-visually-hidden" aria-live="polite">{{ columnAnnouncement() }}</span>
+
+<!-- Shared by the table and the cards. -->
+<ng-template #cell let-element let-column="column">
+  @if (cellTemplate(column); as cellDefTemplate) {
+    <ng-container
+      [ngTemplateOutlet]="cellDefTemplate"
+      [ngTemplateOutletContext]="cellContext(column, element)"
+    />
+  } @else {
+    <span>{{ cellValue(column, element) }}</span>
+  }
+</ng-template>
+
+<ng-template #expandButton let-element>
+  <button
+    type="button"
+    class="ngx-tilesmith-expand-btn"
+    [attr.aria-expanded]="isExpanded(element)"
+    [attr.aria-label]="detailToggleLabel(element)"
+    (click)="toggleDetail(element); $event.stopPropagation()"
+  >
+    <ngx-tilesmith-icon [name]="isExpanded(element) ? 'expand_less' : 'expand_more'" />
+  </button>
+</ng-template>
+
+<ng-template #noData>
+  <!-- "No data" would be wrong until the first page has arrived. -->
+  @if (isLoading()) {
+    <ngx-tilesmith-skeleton
+      class="ngx-tilesmith-first-load"
+      height="18px"
+      gap="22px"
+      lastLineWidth="100%"
+      [count]="4"
+      [ariaLabel]="mergedLabels().loadingLabel"
+    />
+  } @else {
+    <ngx-tilesmith-empty-state
+      [icon]="noDataIcon()"
+      [title]="noDataText()"
+      [message]="noDataMessage()"
+      [actionLabel]="noDataActionLabel()"
+      [compact]="true"
+      (action)="noDataAction.emit()"
+    />
+  }
+</ng-template>
+
+<ng-template #rowActions let-element>
+  <div
+    class="ngx-tilesmith-button-container"
+    [class]="{
+      'ngx-tilesmith-justify-center': actionsColumnAlign() === 'center',
+      'ngx-tilesmith-justify-end': actionsColumnAlign() === 'right'
+    }"
+  >
+    @for (action of getButtonActions(element); track trackByActionId($index, action)) {
+      <span class="ngx-tilesmith-row-action-wrap" [ngxTilesmithTooltip]="getActionTooltip(action, element)">
+        <button
+          class="ngx-tilesmith-row-action-btn"
+          [attr.aria-label]="withRowName(getActionLabel(action, element), element)"
+          [style.color]="actionColor(action, element)"
+          [disabled]="isActionDisabled(action, element)"
+          (click)="executeAction(action, element); $event.stopPropagation()"
+          type="button"
+        >
+          <ngx-tilesmith-icon [name]="getActionIcon(action, element)" />
+        </button>
+      </span>
+    }
+    @if (getMenuActions(element).length > 0) {
+      <button
+        class="ngx-tilesmith-row-action-btn ngx-tilesmith-more-actions-btn"
+        [cdkMenuTriggerFor]="actionsMenu"
+        [ngxTilesmithTooltip]="mergedLabels().moreActionsTooltip"
+        [attr.aria-label]="withRowName(mergedLabels().moreActionsTooltip, element)"
+        (click)="$event.stopPropagation()"
+        type="button"
+      >
+        <ngx-tilesmith-icon name="more_vert" />
+      </button>
+    }
+    <ng-template #actionsMenu>
+      <ngx-tilesmith-menu>
+        @for (action of getMenuActions(element); track trackByActionId($index, action)) {
+          <button
+            cdkMenuItem
+            type="button"
+            [cdkMenuItemDisabled]="isActionDisabled(action, element)"
+            [ngxTilesmithTooltip]="isActionDisabled(action, element) ? getActionTooltip(action, element) : ''"
+            (cdkMenuItemTriggered)="executeAction(action, element)"
+          >
+            <ngx-tilesmith-icon [name]="getActionIcon(action, element)" [style.color]="actionColor(action, element)" />
+            <span>{{ getActionLabel(action, element) }}</span>
+          </button>
+        }
+      </ngx-tilesmith-menu>
+    </ng-template>
+  </div>
+</ng-template>

@@ -1,0 +1,40 @@
+@use '../../styles/tilesmith' as ts;
+
+// Tilesmith Select Lookup. Customizable: `--ngx-tilesmith-sl-{gap,min-width,max-width,height,
+// panel-max-height,option-min-height}` and the shared theme tokens.
+
+:host {
+  @include ts.tokens;
+  display: block;
+  width: 100%;
+  color: var(--_ink);
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+@include ts.select-field('sl');
+
+.sl-required {
+  color: var(--_danger);
+}
+
+.sl-placeholder,
+.sl-none-option {
+  color: var(--_muted);
+}
+
+.sl-loading {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  font-size: 0.8125rem;
+  color: var(--_muted);
+}
+
+.sl-spinner {
+  @include ts.quarter-turn(16px);
+}

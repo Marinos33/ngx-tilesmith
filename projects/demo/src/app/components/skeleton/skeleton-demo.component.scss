@@ -1,0 +1,74 @@
+.sk-demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+// A fixed height across all three states: the point of the placeholder is that
+// nothing moves when the data lands, and a demo that reflows undercuts that.
+.sk-demo-list {
+  min-height: 168px;
+  border: 2px solid var(--ngx-tilesmith-field);
+  border-radius: 0 16px 0 0;
+  overflow: hidden;
+}
+
+.sk-demo-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 2px solid var(--ngx-tilesmith-field);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.sk-demo-row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.sk-demo-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--ngx-tilesmith-field);
+  color: var(--ngx-tilesmith-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.sk-demo-title {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ngx-tilesmith-ink);
+}
+
+.sk-demo-client {
+  margin: 2px 0 0;
+  font-size: 0.75rem;
+  color: var(--ngx-tilesmith-muted);
+}
+
+.sk-variant-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 24px;
+  align-items: start;
+
+  h3 {
+    margin: 0 0 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ngx-tilesmith-muted);
+  }
+}

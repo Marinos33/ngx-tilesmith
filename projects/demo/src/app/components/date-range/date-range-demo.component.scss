@@ -1,0 +1,54 @@
+.dr-demo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  align-items: start;
+  max-width: 640px;
+}
+
+.dr-results {
+  margin-top: 24px;
+  border: 2px solid var(--ngx-tilesmith-field);
+  border-radius: 0 16px 0 0;
+  overflow: hidden;
+}
+
+.dr-order {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+
+  & + & {
+    border-top: 2px solid var(--ngx-tilesmith-field);
+  }
+
+  .dr-client {
+    color: var(--ngx-tilesmith-muted);
+    white-space: nowrap;
+  }
+}
+
+.dr-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  margin: 24px 0 0;
+  padding-top: 16px;
+  border-top: 2px solid var(--ngx-tilesmith-field);
+
+  dt {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ngx-tilesmith-muted);
+  }
+
+  dd {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+    color: var(--ngx-tilesmith-ink);
+  }
+}

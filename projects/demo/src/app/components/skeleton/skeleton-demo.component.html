@@ -1,0 +1,225 @@
+<section id="skeleton-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Skeleton</h1>
+    <p class="section-description">
+      The loading half of what <code>ngx-tilesmith-empty-state</code> started. A list has three states —
+      loading, empty, full — and the first one usually gets a spinner in a corner, which says
+      something is happening but not where. This holds the shape of the content that is coming, so
+      the layout does not jump when it lands.
+    </p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Skeleton feature highlights">
+    <li>Text, rect and circle</li>
+    <li>Shimmer or pulse</li>
+    <li>One "Loading…" status, not one per bar</li>
+    <li>Honours reduced motion</li>
+  </ul>
+
+  <div class="demo-card">
+    <h2>Live Demo</h2>
+    <p class="demo-card-description">
+      The three states of the same list, in sequence. The placeholder is built from the same
+      primitives as the row it stands in for, so nothing shifts on arrival.
+    </p>
+
+    <div class="sk-demo-actions">
+      <button ngxTilesmithButton type="button" (click)="reload(true)">Load with results</button>
+      <button ngxTilesmithButton="outline" type="button" (click)="reload(false)">Load with no results</button>
+    </div>
+
+    <div class="sk-demo-list">
+      @if (loading()) {
+        @for (row of [1, 2, 3]; track row) {
+          <div class="sk-demo-row">
+            <ngx-tilesmith-skeleton variant="circle" height="36px" ariaLabel="Loading orders" />
+            <div class="sk-demo-row-text">
+              <ngx-tilesmith-skeleton [count]="2" height="12px" gap="8px" lastLineWidth="45%" />
+            </div>
+          </div>
+        }
+      } @else if (orders().length === 0) {
+        <ngx-tilesmith-empty-state
+          icon="search_off"
+          title="No orders match this search"
+          message="Try a shorter term, or widen the date range."
+          [compact]="true"
+        />
+      } @else {
+        @for (order of orders(); track order.id) {
+          <div class="sk-demo-row">
+            <span class="sk-demo-avatar">{{ order.client.charAt(0) }}</span>
+            <div class="sk-demo-row-text">
+              <p class="sk-demo-title">{{ order.product }}</p>
+              <p class="sk-demo-client">{{ order.client }}</p>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <h2>Variants</h2>
+    <p class="demo-card-description">
+      Three primitives. Compose them rather than looking for a preset — a row is a
+      <code>circle</code> plus a couple of <code>text</code> bars.
+    </p>
+
+    <div class="sk-variant-grid">
+      <div>
+        <h3>text</h3>
+        <ngx-tilesmith-skeleton [count]="3" />
+      </div>
+      <div>
+        <h3>rect</h3>
+        <ngx-tilesmith-skeleton variant="rect" height="72px" />
+      </div>
+      <div>
+        <h3>circle</h3>
+        <ngx-tilesmith-skeleton variant="circle" height="48px" />
+      </div>
+      <div>
+        <h3>pulse</h3>
+        <ngx-tilesmith-skeleton [count]="3" animation="pulse" />
+      </div>
+      <div>
+        <h3>none</h3>
+        <ngx-tilesmith-skeleton [count]="3" animation="none" />
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <h2>Usage</h2>
+
+    <div class="code-example">
+      <h3>The three states of a list</h3>
+      <pre><code>&#64;if (loading()) &#123;
+  &lt;ngx-tilesmith-skeleton [count]="5" height="20px" gap="12px" /&gt;
+&#125; &#64;else if (rows().length === 0) &#123;
+  &lt;ngx-tilesmith-empty-state title="No invoices yet" /&gt;
+&#125; &#64;else &#123;
+  &lt;!-- the real rows --&gt;
+&#125;</code></pre>
+    </div>
+
+    <div class="code-example">
+      <h3>A row-shaped placeholder</h3>
+      <pre><code>&lt;div class="row"&gt;
+  &lt;ngx-tilesmith-skeleton variant="circle" height="36px" /&gt;
+  &lt;ngx-tilesmith-skeleton [count]="2" height="12px" lastLineWidth="45%" /&gt;
+&lt;/div&gt;</code></pre>
+    </div>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>API reference</h2>
+    <p>
+      Import <code>TilesmithSkeletonComponent</code> from <code>ngx-tilesmith</code> and use the
+      <code>ngx-tilesmith-skeleton</code> selector. Sizes are plain CSS lengths, so any unit works.
+    </p>
+
+    <h3>Inputs</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Input</th>
+            <th>Type</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>variant</code></td>
+            <td><code>'text' | 'rect' | 'circle'</code></td>
+            <td><code>'text'</code></td>
+            <td>
+              Shape of each bar. <code>text</code> is a 14px line, <code>rect</code> an 80px block
+              with a softer radius, <code>circle</code> a 40px disc.
+            </td>
+          </tr>
+          <tr>
+            <td><code>count</code></td>
+            <td><code>number</code></td>
+            <td><code>1</code></td>
+            <td>Bars to stack. Values below 1 render one bar; fractions are truncated.</td>
+          </tr>
+          <tr>
+            <td><code>width</code></td>
+            <td><code>string</code></td>
+            <td>full width</td>
+            <td>Any CSS length. A <code>circle</code> takes its width from <code>height</code>.</td>
+          </tr>
+          <tr>
+            <td><code>height</code></td>
+            <td><code>string</code></td>
+            <td>per variant</td>
+            <td>Height of each bar — and the diameter of a <code>circle</code>.</td>
+          </tr>
+          <tr>
+            <td><code>gap</code></td>
+            <td><code>string</code></td>
+            <td><code>'10px'</code></td>
+            <td>Space between stacked bars.</td>
+          </tr>
+          <tr>
+            <td><code>radius</code></td>
+            <td><code>string</code></td>
+            <td>per variant</td>
+            <td>Overrides the corner radius the variant would use.</td>
+          </tr>
+          <tr>
+            <td><code>lastLineWidth</code></td>
+            <td><code>string</code></td>
+            <td><code>'60%'</code></td>
+            <td>
+              Width of the final bar when several <code>text</code> bars are stacked. A paragraph
+              ends mid-line; a stack of equal bars reads as a solid block instead of as text.
+              Ignored for a single bar and for the other variants.
+            </td>
+          </tr>
+          <tr>
+            <td><code>animation</code></td>
+            <td><code>'shimmer' | 'pulse' | 'none'</code></td>
+            <td><code>'shimmer'</code></td>
+            <td>
+              A highlight travelling across the bar, a breathing tint, or nothing. All three go
+              still under <code>prefers-reduced-motion</code>.
+            </td>
+          </tr>
+          <tr>
+            <td><code>ariaLabel</code></td>
+            <td><code>string</code></td>
+            <td><code>'Loading…'</code></td>
+            <td>Announced once while the placeholder is on screen.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Notes</h3>
+    <ul>
+      <li>
+        No outputs, and no <code>loading</code> input: whether to show the placeholder is the
+        caller's <code>&#64;if</code>, not a state the component holds.
+      </li>
+      <li>
+        The host is the live region (<code>role="status"</code>,
+        <code>aria-busy="true"</code>) and the bars are <code>aria-hidden</code>, so five bars
+        announce one "Loading…" rather than five blanks. Give each block its own
+        <code>ariaLabel</code> when several load at once.
+      </li>
+      <li>
+        Match the placeholder's height to the real row's, or the layout will jump anyway — which is
+        the one thing a skeleton exists to prevent.
+      </li>
+      <li>
+        Colours are <code>--ngx-tilesmith-sk-bg</code> and <code>--ngx-tilesmith-sk-highlight</code>; speed is
+        <code>--ngx-tilesmith-sk-duration</code> (1.4s).
+      </li>
+    </ul>
+  </div>
+</section>

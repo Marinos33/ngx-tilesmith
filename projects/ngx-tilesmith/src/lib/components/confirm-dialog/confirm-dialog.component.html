@@ -1,0 +1,28 @@
+<div class="confirm" [class.is-danger]="isDanger">
+  <div class="confirm-head">
+    @if (icon) {
+      <span class="confirm-icon" aria-hidden="true">
+        <ngx-tilesmith-icon [name]="icon" />
+      </span>
+    }
+    <h2 class="confirm-title">{{ data.title }}</h2>
+  </div>
+
+  @if (data.message) {
+    <div class="confirm-text">
+      <p class="confirm-message" [id]="data.messageId">{{ data.message }}</p>
+    </div>
+  }
+
+  <div class="confirm-actions">
+    <!-- Cancel comes first in the DOM so it is the first tab stop. Which button
+         takes initial focus is decided by the service's `autoFocus` selector. -->
+    <button ngxTilesmithButton="outline" type="button" class="confirm-cancel" (click)="cancel()">
+      {{ cancelLabel }}
+    </button>
+
+    <button ngxTilesmithButton [danger]="isDanger" type="button" class="confirm-accept" (click)="confirm()">
+      {{ confirmLabel }}
+    </button>
+  </div>
+</div>

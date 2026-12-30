@@ -1,0 +1,18 @@
+<label class="cb-line" [class.is-disabled]="isDisabled()">
+  <input
+    #box
+    type="checkbox"
+    class="cb-box"
+    [indeterminate]="indeterminate()"
+    [checked]="checked()"
+    [disabled]="isDisabled()"
+    [attr.aria-label]="ariaLabel() || null"
+    [attr.aria-invalid]="error() ? true : null"
+    [attr.aria-describedby]="hint() || error() ? noteId : null"
+    (change)="onToggle(box.checked)"
+    (blur)="onBlur()"
+  />
+  <span class="cb-text"><ng-content /></span>
+</label>
+
+<ngx-tilesmith-field-note class="cb-note" [noteId]="noteId" [hint]="hint()" [error]="error()" />

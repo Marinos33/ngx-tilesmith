@@ -1,0 +1,754 @@
+@use '../../styles/tilesmith' as ts;
+
+// ============================================
+// Tilesmith Grid - Customizable Variables
+// ============================================
+:host {
+  @include ts.tokens;
+  --_grid-bg: var(--ngx-tilesmith-grid-bg, var(--_surface));
+  --_grid-text: var(--ngx-tilesmith-grid-text, var(--_ink));
+  --_grid-hover-bg: var(--ngx-tilesmith-grid-hover-bg, var(--_field));
+  --_grid-active-bg: var(--ngx-tilesmith-grid-active-bg, var(--_selected));
+  --_grid-header-bg: var(--ngx-tilesmith-grid-header-bg, var(--_bar));
+  --_grid-header-text: var(--ngx-tilesmith-grid-header-text, var(--_on-bar));
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+.ngx-tilesmith-table-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  background-color: var(--_grid-bg);
+  border: 2px solid var(--_field);
+  border-radius: var(--ngx-tilesmith-grid-radius, 0 28px 0 0);
+}
+
+.ngx-tilesmith-table-header {
+  position: relative;
+  flex-shrink: 0;
+  padding: 16px;
+}
+
+.ngx-tilesmith-table-title {
+  @include ts.heading;
+  margin: 0 0 14px;
+  font-size: 1.125rem;
+  color: var(--_grid-text);
+}
+
+.ngx-tilesmith-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+// Aligned on the fields' lower edge: some carry a label above, others do not.
+.ngx-tilesmith-filter-bar {
+  --ngx-tilesmith-field-height: var(--ngx-tilesmith-grid-field-height, 40px);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ngx-tilesmith-search-field {
+  @include ts.field-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--ngx-tilesmith-field-height);
+  padding: 0 6px 0 10px;
+  flex: 1 1 200px;
+  min-width: 160px;
+  max-width: 320px;
+
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--_primary);
+    outline-offset: -2px;
+  }
+
+  input {
+    @include ts.bare-input;
+    flex: 1;
+    font-size: 0.9375rem;
+  }
+}
+
+// Folded behind a button in the compact toolbar, part of the bar otherwise.
+.ngx-tilesmith-fields {
+  display: contents;
+}
+
+.ngx-tilesmith-search-icon {
+  color: var(--_muted);
+}
+
+// Both are component hosts that set their own `:host` width. A bare class ties with that on
+// specificity and stylesheet order would decide, so the element selector settles it.
+ngx-tilesmith-select-lookup.ngx-tilesmith-filter-select {
+  width: auto;
+  min-width: 170px;
+}
+
+ngx-tilesmith-date-range.ngx-tilesmith-date-range-field {
+  width: auto;
+  min-width: 300px;
+}
+
+.ngx-tilesmith-actions-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.ngx-tilesmith-icon-btn {
+  @include ts.icon-button(40px);
+
+  &.ngx-tilesmith-search-clear {
+    width: 28px;
+    height: 28px;
+  }
+
+  &.ngx-tilesmith-icon-btn-danger:hover:not(:disabled) {
+    color: var(--_danger);
+  }
+}
+
+.ngx-tilesmith-add-btn {
+  min-height: 40px;
+  margin-left: 8px;
+}
+
+// Pinned over the edge of the table: a reserved row left a blank sliver while idle, and
+// absolute positioning never shifts the table when loading toggles.
+.ngx-tilesmith-progress-slot {
+  position: absolute;
+  inset: auto 0 0;
+  overflow: hidden;
+  height: 4px;
+}
+
+.ngx-tilesmith-progress {
+  width: 30%;
+  height: 100%;
+  background-color: var(--_primary);
+  animation: ngx-tilesmith-progress 1.1s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+}
+
+@keyframes ngx-tilesmith-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(334%);
+  }
+}
+
+// Scrolls in both directions: the table's `min-width` (bound to
+// `tableMinWidth()`) can exceed the container when there are many columns or
+// the window is narrow, and this is what lets the user reach the rest.
+.ngx-tilesmith-table-wrapper {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--_field) transparent;
+
+  // It's a tab stop (see the template), so it needs a visible focus state.
+  &:focus-visible {
+    outline: 2px solid var(--_primary);
+    outline-offset: -2px;
+  }
+
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--_field);
+
+    &:hover {
+      background: var(--_muted);
+    }
+  }
+}
+
+.ngx-tilesmith-table {
+  width: 100%;
+  table-layout: fixed;
+  // Separate, or the sticky header leaves its borders behind.
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.cdk-header-cell,
+.cdk-cell {
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 6px 12px;
+  font-size: 0.875rem;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cdk-header-cell {
+  height: 42px;
+  background-color: var(--_grid-header-bg);
+  color: var(--_grid-header-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.cdk-header-cell[cdkDrag],
+.cdk-header-cell.cdk-drag {
+  cursor: move;
+  user-select: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--_accent);
+    outline-offset: -2px;
+  }
+}
+
+.cdk-cell {
+  height: 44px;
+  border-bottom: 2px solid var(--_field);
+  color: var(--_grid-text);
+}
+
+.ngx-tilesmith-clickable-row {
+  cursor: pointer;
+
+  &:hover > .cdk-cell {
+    background-color: var(--_grid-hover-bg);
+  }
+
+  &:focus-visible,
+  > .ngx-tilesmith-card-row:focus-visible {
+    outline: 2px solid var(--_primary);
+    outline-offset: -2px;
+  }
+}
+
+.ngx-tilesmith-table .ngx-tilesmith-row-selected > .cdk-cell {
+  background-color: var(--_grid-active-bg);
+}
+
+.ngx-tilesmith-first-load {
+  padding: 24px 16px;
+}
+
+// The CDK turns touch scrolling off on whatever can be dragged. Here a drag starts with a long press.
+.cdk-drag {
+  touch-action: manipulation !important;
+}
+
+// --- Cards ---
+// What replaces the table on a narrow screen.
+
+.ngx-tilesmith-visually-hidden {
+  @include ts.visually-hidden;
+}
+
+.ngx-tilesmith-cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ngx-tilesmith-card {
+  border-bottom: 2px solid var(--_field);
+  color: var(--_grid-text);
+  font-size: 0.875rem;
+  line-height: 1.4;
+
+  &.ngx-tilesmith-row-selected {
+    background-color: var(--_grid-active-bg);
+    box-shadow: inset 6px 0 var(--_primary);
+  }
+}
+
+.ngx-tilesmith-card-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px 10px 16px;
+
+  > .ngx-tilesmith-check {
+    flex-shrink: 0;
+    width: 36px;
+    margin-left: -8px;
+  }
+}
+
+.ngx-tilesmith-check.ngx-tilesmith-check-all {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  background-color: var(--_grid-header-bg);
+  color: var(--_grid-header-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+
+  input {
+    border-color: var(--_grid-header-text);
+
+    &:checked,
+    &:indeterminate {
+      border-color: var(--_accent);
+      background-color: var(--_accent);
+      color: var(--_on-accent);
+    }
+  }
+}
+
+.ngx-tilesmith-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.ngx-tilesmith-card-main {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ngx-tilesmith-card-start {
+  min-width: 0;
+}
+
+.ngx-tilesmith-card-title {
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.ngx-tilesmith-card-subtitle {
+  color: var(--_muted);
+  font-size: 0.8125rem;
+}
+
+.ngx-tilesmith-card-part + .ngx-tilesmith-card-part::before {
+  content: ' · ';
+}
+
+.ngx-tilesmith-card-end {
+  display: grid;
+  flex-shrink: 0;
+  justify-items: end;
+  align-content: start;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ngx-tilesmith-card-details {
+  display: grid;
+  gap: 2px;
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+
+  > div {
+    display: flex;
+    gap: 8px;
+  }
+
+  dt {
+    flex-shrink: 0;
+    color: var(--_muted);
+  }
+
+  dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.ngx-tilesmith-card-actions {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.ngx-tilesmith-card-detail {
+  padding: 0 16px 12px;
+}
+
+// --- Sorting ---
+
+.ngx-tilesmith-sort {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--_accent);
+    outline-offset: -2px;
+  }
+
+  &.ngx-tilesmith-align-center {
+    justify-content: center;
+  }
+
+  // The arrow goes to the inner side, so the text stays on the column's edge.
+  &.ngx-tilesmith-align-right {
+    flex-direction: row-reverse;
+  }
+}
+
+.ngx-tilesmith-sort-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ngx-tilesmith-sort-arrow {
+  --ngx-tilesmith-icon-size: 14px;
+
+  opacity: 0;
+  color: var(--_accent);
+  transition: transform 0.18s ease, opacity 0.15s ease;
+
+  .ngx-tilesmith-sort:hover &,
+  .ngx-tilesmith-sort:focus-visible & {
+    opacity: 0.6;
+  }
+
+  .is-sorted & {
+    opacity: 1 !important;
+  }
+
+  .is-descending & {
+    transform: rotate(180deg);
+  }
+}
+
+// --- Resizing and reordering ---
+// The handle is invisible at rest, so it does not clutter every header cell.
+
+.ngx-tilesmith-resizable-header {
+  position: relative;
+
+  .ngx-tilesmith-resize-handle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 10;
+    width: 7px;
+    height: 100%;
+    cursor: col-resize;
+    touch-action: none;
+
+    @media (pointer: coarse) {
+      width: 24px;
+    }
+
+    &:hover,
+    &:active {
+      background-color: var(--_accent);
+    }
+  }
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.4;
+}
+
+.cdk-drag-preview {
+  display: flex;
+  align-items: center;
+  background-color: var(--_accent);
+  color: var(--_on-accent);
+
+  .ngx-tilesmith-sort-arrow {
+    color: inherit;
+  }
+}
+
+.cdk-drag-animating,
+.cdk-drop-list-dragging .cdk-header-cell:not(.cdk-drag-placeholder) {
+  transition: transform 180ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.ngx-tilesmith-table-container.resizing {
+  user-select: none;
+
+  .cdk-drag,
+  .cdk-drop-list {
+    pointer-events: none !important;
+  }
+
+  * {
+    cursor: col-resize !important;
+  }
+}
+
+.ngx-tilesmith-checkbox-column {
+  // Mirrors SELECTION_COLUMN_WIDTH in grid.component.ts, which counts it into
+  // the table's min-width — change both together.
+  width: 44px;
+  padding: 0;
+}
+
+// The whole cell is the target, not only the box.
+.ngx-tilesmith-check {
+  display: grid;
+  place-items: center;
+  height: 42px;
+  cursor: pointer;
+
+  input {
+    @include ts.checkbox;
+  }
+}
+
+.cdk-header-cell .ngx-tilesmith-check input {
+  border-color: var(--_grid-header-text);
+
+  &:checked,
+  &:indeterminate {
+    border-color: var(--_accent);
+    background-color: var(--_accent);
+    color: var(--_on-accent);
+  }
+}
+
+.ngx-tilesmith-row-selected > .ngx-tilesmith-checkbox-column.ngx-tilesmith-checkbox-column {
+  background-color: var(--_primary);
+
+  input {
+    border-color: var(--_accent);
+    background-color: var(--_accent);
+    color: var(--_on-accent);
+  }
+}
+
+.ngx-tilesmith-expand-column {
+  // Mirrors EXPAND_COLUMN_WIDTH in grid.component.ts, which counts it into
+  // the table's min-width — change both together.
+  width: 48px;
+  text-align: center;
+}
+
+.ngx-tilesmith-expand-btn,
+.ngx-tilesmith-row-action-btn {
+  @include ts.icon-button(32px);
+
+  .cdk-row:hover &:hover:not(:disabled) {
+    background-color: var(--_surface);
+  }
+}
+
+// The detail row follows its row without a hover tint of its own; it only
+// takes space while open.
+.ngx-tilesmith-detail-row {
+  &:not(.ngx-tilesmith-detail-row--open) > .ngx-tilesmith-detail-cell {
+    height: 0;
+    padding: 0;
+    border-bottom-width: 0;
+  }
+}
+
+.ngx-tilesmith-detail-cell {
+  .ngx-tilesmith-detail-content {
+    padding: 4px 16px 12px 56px;
+  }
+}
+
+.ngx-tilesmith-action-buttons {
+  .ngx-tilesmith-button-container {
+    display: flex;
+    gap: 2px;
+
+    &.ngx-tilesmith-justify-center {
+      justify-content: center;
+    }
+
+    &.ngx-tilesmith-justify-end {
+      justify-content: flex-end;
+    }
+  }
+}
+
+.ngx-tilesmith-row-action-wrap {
+  display: inline-flex;
+}
+
+// The cell just hands its width to `ngx-tilesmith-empty-state`, which owns the
+// icon, the wording and the spacing.
+.ngx-tilesmith-no-data-cell {
+  padding: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ngx-tilesmith-sort-arrow,
+  .cdk-drag-animating,
+  .cdk-drop-list-dragging .cdk-header-cell:not(.cdk-drag-placeholder) {
+    transition: none;
+  }
+
+  .ngx-tilesmith-progress {
+    width: 100%;
+    animation: none;
+  }
+}
+
+// --- Compact toolbar ---
+// The search and the buttons on one line, the other fields under it once opened.
+
+.ngx-tilesmith-fields-toggle {
+  position: relative;
+}
+
+.ngx-tilesmith-fields-count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 17px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  border-radius: var(--ngx-tilesmith-radius-badge, 0 6px 0 0);
+  background-color: var(--_accent);
+  color: var(--_on-accent);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 17px;
+}
+
+.ngx-tilesmith-toolbar.is-compact {
+  align-items: center;
+  gap: 8px;
+
+  .ngx-tilesmith-filter-bar {
+    display: contents;
+  }
+
+  .ngx-tilesmith-search-field {
+    flex: 1 1 0;
+    min-width: 0;
+    height: var(--ngx-tilesmith-grid-field-height, 40px);
+  }
+
+  .ngx-tilesmith-fields {
+    display: none;
+    flex-basis: 100%;
+    flex-direction: column;
+    order: 2;
+    gap: 12px;
+
+    &.is-open {
+      display: flex;
+    }
+  }
+
+  // Projected filters, after the row of buttons.
+  .ngx-tilesmith-filter-bar > :not([class*='ngx-tilesmith-']) {
+    order: 3;
+  }
+
+  .ngx-tilesmith-actions-bar {
+    gap: 0;
+    margin-left: auto;
+  }
+
+  .ngx-tilesmith-add-btn {
+    margin-left: 4px;
+    padding: 0 12px;
+  }
+
+  .ngx-tilesmith-add-label {
+    @include ts.visually-hidden;
+  }
+}
+
+.ngx-tilesmith-sort-field label {
+  @include ts.label;
+}
+
+.ngx-tilesmith-sort-select {
+  position: relative;
+  display: grid;
+
+  select {
+    @include ts.field-box;
+    appearance: none;
+    height: var(--ngx-tilesmith-grid-field-height, 40px);
+    padding: 0 36px 0 12px;
+    font: inherit;
+    font-size: 0.9375rem;
+
+    &:focus-visible {
+      @include ts.focus-ring;
+    }
+  }
+
+  option {
+    background-color: var(--_surface);
+    color: var(--_ink);
+  }
+
+  ngx-tilesmith-icon {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+}
+
+@media screen and (max-width: 960px) {
+  .ngx-tilesmith-toolbar:not(.is-compact) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ngx-tilesmith-filter-bar {
+    width: 100%;
+  }
+
+  .ngx-tilesmith-actions-bar {
+    justify-content: flex-end;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .ngx-tilesmith-search-field,
+  .ngx-tilesmith-filter-select,
+  .ngx-tilesmith-date-range-field {
+    max-width: none;
+    width: 100%;
+  }
+}

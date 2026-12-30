@@ -1,0 +1,97 @@
+@use '../../styles/tilesmith' as ts;
+
+// Tilesmith Empty State. Customizable: every `--ngx-tilesmith-empty-*` variable below.
+
+:host {
+  @include ts.tokens;
+  --_empty-padding: var(--ngx-tilesmith-empty-padding, 48px 24px);
+  --_empty-icon-size: var(--ngx-tilesmith-empty-icon-size, 28px);
+  --_empty-icon-box: var(--ngx-tilesmith-empty-icon-box, 56px);
+
+  display: block;
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+:host(.is-compact) {
+  --_empty-padding: var(--ngx-tilesmith-empty-padding, 28px 16px);
+  --_empty-icon-size: var(--ngx-tilesmith-empty-icon-size, 22px);
+  --_empty-icon-box: var(--ngx-tilesmith-empty-icon-box, 44px);
+}
+
+// Centred on purpose — this is the one place a centred block is right, because
+// there is no surrounding content for it to align with.
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: var(--_empty-padding);
+}
+
+// A tile rather than a bare glyph: it gives the block a centre of gravity
+// without needing an illustration asset.
+.empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--_empty-icon-box);
+  height: var(--_empty-icon-box);
+  margin-bottom: 16px;
+  // One quarter turn of the pattern: square, with a single corner fully open.
+  border-radius: var(--ngx-tilesmith-empty-icon-radius, 0 100% 0 0);
+  background-color: var(--_accent);
+  color: var(--_on-accent);
+
+  ngx-tilesmith-icon {
+    font-size: var(--_empty-icon-size);
+  }
+}
+
+.empty-pattern {
+  width: 96px;
+  margin-bottom: 18px;
+
+  :host(.is-compact) & {
+    width: 66px;
+  }
+}
+
+.empty-title {
+  @include ts.heading;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--_ink);
+  text-wrap: balance;
+}
+
+.empty-message {
+  margin: 6px 0 0;
+  // ~55 characters: an explanation this short should not run the full width of
+  // a table it happens to sit in.
+  max-width: 46ch;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--_muted);
+  text-wrap: pretty;
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+
+  // Collapses to nothing when neither an action nor projected content is given,
+  // so an empty state without one does not carry a stray gap.
+  &:empty {
+    display: none;
+  }
+
+  &:not(:empty) {
+    margin-top: 20px;
+  }
+}

@@ -1,0 +1,61 @@
+<section id="button-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Button</h1>
+    <p class="section-description">The library's button on a real <code>&lt;button&gt;</code> or <code>&lt;a&gt;</code>, so that links stay links and forms submit as usual.</p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Button feature highlights">
+    <li>Four weights</li>
+    <li>Destructive tone</li>
+    <li>Loading state</li>
+    <li>Native element</li>
+  </ul>
+
+  <div class="demo-card">
+    <h2>Weights</h2>
+    <p class="demo-card-description">One solid button per view, for the main action. The others step back in this order.</p>
+    <div class="demo-row">
+      <button type="button" ngxTilesmithButton>Save invoice</button>
+      <button type="button" ngxTilesmithButton="outline">Duplicate</button>
+      <button type="button" ngxTilesmithButton="text">Cancel</button>
+      <button type="button" ngxTilesmithButton="icon" aria-label="Settings">
+        <ngx-tilesmith-icon name="settings" />
+      </button>
+      <button type="button" ngxTilesmithButton disabled>Disabled</button>
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <h2>Destructive</h2>
+    <p class="demo-card-description">For what can't be undone.</p>
+    <div class="demo-row">
+      <button type="button" ngxTilesmithButton [danger]="true">
+        <ngx-tilesmith-icon name="delete" /> Delete invoice
+      </button>
+      <button type="button" ngxTilesmithButton="outline" [danger]="true">Delete</button>
+      <button type="button" ngxTilesmithButton="text" [danger]="true">Delete</button>
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <h2>Loading</h2>
+    <p class="demo-card-description">A tile turns in place of the text. The button keeps its size and the focus, and ignores clicks. Saved <strong id="button-saves">{{ saves() }}</strong> time(s).</p>
+    <div class="demo-row">
+      <button type="button" ngxTilesmithButton [loading]="saving()" (click)="save()">Save changes</button>
+      <button type="button" ngxTilesmithButton="outline" [loading]="saving()" (click)="save()">Save as draft</button>
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <h2>Usage</h2>
+    <div class="code-example">
+      <pre><code>{{ usage }}</code></pre>
+    </div>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>API reference</h2>
+    <app-api-table heading="Inputs" [rows]="inputs" />
+    <app-api-table heading="CSS variables" [rows]="variables" />
+  </div>
+</section>

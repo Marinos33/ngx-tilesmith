@@ -1,0 +1,48 @@
+<div class="dlg" [class.has-dividers]="dividers()">
+  @if (title() || subtitle() || icon() || closable()) {
+    <div class="dlg-head" [class.is-closable]="closable()">
+      @if (icon()) {
+        <span class="dlg-icon" aria-hidden="true">
+          <ngx-tilesmith-icon [name]="icon()" />
+        </span>
+      }
+
+      <div class="dlg-heading">
+        <!-- Inside a dialog, this id is what the panel's `aria-labelledby` points at. -->
+        @if (title()) {
+          <h2 class="dlg-title" [id]="titleId" [attr.aria-level]="headingLevel()">{{ title() }}</h2>
+        }
+
+        @if (subtitle()) {
+          <p class="dlg-subtitle">{{ subtitle() }}</p>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- The catch-all slot takes everything the actions selector does not, so the
+       footer can be written anywhere in the caller's markup. -->
+  <div class="dlg-body">
+    <ng-content />
+  </div>
+
+  @if (actions()) {
+    <div class="dlg-actions">
+      <ng-content select="[ngxTilesmithDialogActions]" />
+    </div>
+  }
+
+  <!-- Last in the DOM, top-right on screen. In the header it was the first tab stop, so
+       `autoFocus: 'first-tabbable'` opened form dialogs on Close instead of their first field. -->
+  @if (closable()) {
+    <button
+      ngxTilesmithButton="icon"
+      type="button"
+      class="dlg-close"
+      [attr.aria-label]="closeLabel()"
+      (click)="close()"
+    >
+      <ngx-tilesmith-icon name="close" />
+    </button>
+  }
+</div>

@@ -1,0 +1,44 @@
+<section id="tabs-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Tabs</h1>
+    <p class="section-description">Panels of one page, shown one at a time. For separate pages with their own address, use links.</p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Tabs feature highlights">
+    <li>Arrow keys, Home and End</li>
+    <li>Icons and badges</li>
+    <li>Built when first opened</li>
+    <li>Scrolls on a phone</li>
+  </ul>
+
+  <div class="demo-card">
+    <h2>Live demo</h2>
+    <p class="demo-card-description">Open tab: <strong id="tabs-open">{{ open() }}</strong>.</p>
+    <ngx-tilesmith-tabs label="Invoice 4021" [(selected)]="open">
+      <ngx-tilesmith-tab label="Lines" value="lines" [badge]="3">
+        <p class="demo-panel-text">Three lines, 3 420,50 € in total.</p>
+      </ngx-tilesmith-tab>
+      <ngx-tilesmith-tab label="Payments" value="payments" icon="check_circle">
+        <p class="demo-panel-text">Paid in full on 12 August.</p>
+      </ngx-tilesmith-tab>
+      <ngx-tilesmith-tab label="Client" value="client" icon="person">
+        <p class="demo-panel-text">Nakamura Textiles, billing&#64;nakamuratextiles.jp</p>
+      </ngx-tilesmith-tab>
+      <ngx-tilesmith-tab label="Archive" value="archive" [disabled]="true">Not available yet.</ngx-tilesmith-tab>
+    </ngx-tilesmith-tabs>
+  </div>
+
+  <div class="demo-card">
+    <h2>Usage</h2>
+    <div class="code-example">
+      <pre><code>{{ usage }}</code></pre>
+    </div>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>API reference</h2>
+    <app-api-table heading="ngx-tilesmith-tabs inputs" [rows]="inputs" />
+    <app-api-table heading="ngx-tilesmith-tab inputs" [rows]="tabInputs" />
+    <app-api-table heading="CSS variables" [rows]="variables" />
+  </div>
+</section>

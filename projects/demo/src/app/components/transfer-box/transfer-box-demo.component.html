@@ -1,0 +1,210 @@
+<section id="transfer-box-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Transfer Box</h1>
+    <p class="section-description">
+      Two connected lists you move items between by button, drag-and-drop or double-click, with
+      all four transfer controls in one rail
+      between the lists, a live count per column, an <code>ngx-tilesmith-empty-state</code> when a list
+      is empty, and an optional search.
+    </p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Transfer box feature highlights">
+    <li>Drag &amp; drop</li>
+    <li>Double-click transfer</li>
+    <li>Per-column search</li>
+    <li>Live count per column</li>
+    <li>Empty state</li>
+  </ul>
+
+  <div class="demo-card">
+    <h2>Live Demo</h2>
+    <p class="demo-card-description">
+      Search, select and use the arrow button, drag a row across, or double-click a row to move it
+      on its own.
+    </p>
+
+    <ngx-tilesmith-transfer-box
+      [sourceItems]="sourceItems()"
+      [targetItems]="targetItems()"
+      [labels]="labels()"
+      [enableSearch]="true"
+      [enableReordering]="true"
+      (itemsChanged)="onTransferChange($event)"
+    />
+
+    <dl class="tb-demo-readout">
+      <div>
+        <dt>Last event</dt>
+        <dd>{{ lastEvent() }}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="demo-card">
+    <h2>Usage</h2>
+
+    <div class="code-example">
+      <h3>Basic usage</h3>
+      <pre><code>&lt;ngx-tilesmith-transfer-box
+  [sourceItems]="sourceItems()"
+  [targetItems]="targetItems()"
+  [labels]="labels()"
+  [enableSearch]="true"
+  [enableReordering]="true"
+  (itemsChanged)="onTransferChange($event)"&gt;
+&lt;/ngx-tilesmith-transfer-box&gt;</code></pre>
+    </div>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>API reference</h2>
+    <p>
+      Import <code>TilesmithTransferBoxComponent</code> from <code>ngx-tilesmith</code> and use the
+      <code>ngx-tilesmith-transfer-box</code> selector. <code>TilesmithTransferItem</code> and
+      <code>TilesmithTransferBoxLabels</code> are exported from the same
+      place.
+    </p>
+
+    <h3>Inputs</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Input</th>
+            <th>Type</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>sourceItems</code></td>
+            <td><code>TilesmithTransferItem[]</code></td>
+            <td><code>[]</code></td>
+            <td>Two-way (<code>model</code>) — the left column's items.</td>
+          </tr>
+          <tr>
+            <td><code>targetItems</code></td>
+            <td><code>TilesmithTransferItem[]</code></td>
+            <td><code>[]</code></td>
+            <td>Two-way (<code>model</code>) — the right column's items.</td>
+          </tr>
+          <tr>
+            <td><code>title</code></td>
+            <td><code>string</code></td>
+            <td>—</td>
+            <td>Optional heading above both columns.</td>
+          </tr>
+          <tr>
+            <td><code>labels</code></td>
+            <td><code>TilesmithTransferBoxLabels</code></td>
+            <td><code>&#123;&#125;</code></td>
+            <td>Overrides for every user-facing string — column labels, button labels, empty texts.</td>
+          </tr>
+          <tr>
+            <td><code>height</code></td>
+            <td><code>string</code></td>
+            <td><code>''</code></td>
+            <td>Height of each list (scrolls past it). By default 280px, and 200px once the lists are stacked.</td>
+          </tr>
+          <tr>
+            <td><code>enableSearch</code></td>
+            <td><code>boolean</code></td>
+            <td><code>false</code></td>
+            <td>Adds a search field above each column, filtering by <code>name</code>.</td>
+          </tr>
+          <tr>
+            <td><code>enableDragAndDrop</code></td>
+            <td><code>boolean</code></td>
+            <td><code>true</code></td>
+            <td>Lets rows be dragged between columns and reordered within one.</td>
+          </tr>
+          <tr>
+            <td><code>enableReordering</code></td>
+            <td><code>boolean</code></td>
+            <td><code>false</code></td>
+            <td>Shows up/down buttons in the target header to reorder the selected rows. Dragging within a list depends on <code>enableDragAndDrop</code> only.</td>
+          </tr>
+          <tr>
+            <td><code>showAddAll</code> / <code>showRemoveAll</code></td>
+            <td><code>boolean</code></td>
+            <td><code>true</code></td>
+            <td>Shows the rail's double-arrow button, which moves every visible row at once.</td>
+          </tr>
+          <tr>
+            <td><code>showMoveButtons</code></td>
+            <td><code>boolean</code></td>
+            <td><code>true</code></td>
+            <td>Shows the rail's single-arrow buttons, which move the current selection.</td>
+          </tr>
+          <tr>
+            <td><code>multiSelect</code></td>
+            <td><code>boolean</code></td>
+            <td><code>true</code></td>
+            <td>Allows more than one row to be selected per column at once.</td>
+          </tr>
+          <tr>
+            <td><code>disabled</code></td>
+            <td><code>boolean</code></td>
+            <td><code>false</code></td>
+            <td>Dims the component and blocks every interaction.</td>
+          </tr>
+          <tr>
+            <td><code>itemTemplate</code></td>
+            <td><code>TemplateRef&lt;unknown&gt; | null</code></td>
+            <td><code>null</code></td>
+            <td>Custom row content; receives the item as its implicit context.</td>
+          </tr>
+          <tr>
+            <td><code>headerTemplate</code></td>
+            <td><code>TemplateRef&lt;unknown&gt; | null</code></td>
+            <td><code>null</code></td>
+            <td>Replaces the plain <code>title</code> text.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Outputs</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Output</th>
+            <th>Payload</th>
+            <th>Fires when</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>itemsChanged</code></td>
+            <td><code>&#123; sourceItems: TilesmithTransferItem[]; targetItems: TilesmithTransferItem[] &#125;</code></td>
+            <td>Any transfer, reorder, or drop changes either list.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Notes</h3>
+    <ul>
+      <li>
+        The rail between the lists holds all four transfer controls — single arrows for the
+        selection, double arrows for everything visible — so each button's direction is the way it
+        points. <code>showMoveButtons</code> controls the single arrows,
+        <code>showAddAll</code> / <code>showRemoveAll</code> the double ones; with all three off
+        the rail is not rendered.
+      </li>
+      <li>Double-clicking a row transfers it immediately, whether or not it is selected.</li>
+      <li>
+        Each column header carries a live count — <code>8 items</code> until something is picked,
+        then <code>2 of 8 selected</code>.
+      </li>
+      <li>An empty column renders a compact <code>ngx-tilesmith-empty-state</code> instead of a plain line.</li>
+      <li>
+        Under 720px the columns stack and the rail turns into a horizontal strip, its arrows
+        rotated to point up and down at the list they move items to.
+      </li>
+    </ul>
+  </div>
+</section>

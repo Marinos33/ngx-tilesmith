@@ -1,0 +1,228 @@
+@use '../../styles/tilesmith' as ts;
+
+// Tilesmith Toast. Customizable: every `--ngx-tilesmith-toast-*` variable below.
+
+:host {
+  @include ts.tokens;
+  --_toast-width: var(--ngx-tilesmith-toast-width, 360px);
+  --_toast-gap: var(--ngx-tilesmith-toast-gap, 10px);
+  --_toast-inset: var(--ngx-tilesmith-toast-inset, 20px);
+
+  position: fixed;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  gap: var(--_toast-gap);
+  max-width: calc(100vw - var(--_toast-inset) * 2);
+  // The stack itself never swallows clicks — only the toasts do. Otherwise an
+  // invisible column would sit over the page for as long as anything is shown.
+  pointer-events: none;
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+// --- Placement -------------------------------------------------------------
+// New toasts append to the end of the list. Bottom-anchored stacks reverse their column
+// direction, so that a new toast lands on the inner side and does not move the others.
+
+:host(.pos-top-left),
+:host(.pos-top-center),
+:host(.pos-top-right) {
+  top: calc(var(--_toast-inset) + env(safe-area-inset-top));
+}
+
+:host(.pos-bottom-left),
+:host(.pos-bottom-center),
+:host(.pos-bottom-right) {
+  bottom: calc(var(--_toast-inset) + env(safe-area-inset-bottom));
+  flex-direction: column-reverse;
+}
+
+:host(.pos-top-left),
+:host(.pos-bottom-left) {
+  left: calc(var(--_toast-inset) + env(safe-area-inset-left));
+  align-items: flex-start;
+}
+
+:host(.pos-top-right),
+:host(.pos-bottom-right) {
+  right: calc(var(--_toast-inset) + env(safe-area-inset-right));
+  align-items: flex-end;
+}
+
+:host(.pos-top-center),
+:host(.pos-bottom-center) {
+  left: 50%;
+  transform: translateX(-50%);
+  align-items: center;
+}
+
+// --- Toast -----------------------------------------------------------------
+
+.toast {
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  width: var(--_toast-width);
+  max-width: 100%;
+  min-height: 60px;
+  padding-right: 10px;
+  overflow: hidden;
+  border-radius: var(--ngx-tilesmith-toast-radius, 0 0 20px 0);
+  background-color: var(--_bar);
+  color: var(--_on-bar);
+  pointer-events: auto;
+
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity 160ms ease, transform 160ms ease;
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  &.is-leaving {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+:host(.pos-top-left) .toast,
+:host(.pos-top-center) .toast,
+:host(.pos-top-right) .toast {
+  // Top-anchored toasts arrive from above, not below.
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+
+  &.is-leaving {
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+// --- Types ---
+// The tile carries the type; its icon differs too, so colour is never the only cue.
+
+.toast.is-success {
+  --_tile: var(--ngx-tilesmith-toast-success, #3b2bd6);
+  --_on-tile: var(--ngx-tilesmith-toast-on-success, #ffffff);
+}
+
+.toast.is-error {
+  --_tile: var(--ngx-tilesmith-toast-error, #f04a2a);
+  --_on-tile: var(--ngx-tilesmith-toast-on-error, #1d1738);
+}
+
+.toast.is-warning {
+  --_tile: var(--ngx-tilesmith-toast-warning, #ffc93c);
+  --_on-tile: var(--ngx-tilesmith-toast-on-warning, #1d1738);
+}
+
+.toast.is-info {
+  --_tile: var(--ngx-tilesmith-toast-info, #8fd0ff);
+  --_on-tile: var(--ngx-tilesmith-toast-on-info, #1d1738);
+}
+
+.toast-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 60px;
+  padding: 0 8px 8px 0;
+  box-sizing: border-box;
+  border-radius: var(--ngx-tilesmith-toast-icon-radius, 0 0 100% 0);
+  background-color: var(--_tile);
+  color: var(--_on-tile);
+}
+
+.toast-body {
+  flex: 1;
+  align-self: center;
+  min-width: 0;
+  padding: 10px 0;
+}
+
+.toast-title {
+  margin: 0 0 2px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.toast-message {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  // Long messages wrap rather than stretching the toast or clipping a word.
+  overflow-wrap: anywhere;
+}
+
+.toast-title + .toast-message {
+  color: color-mix(in srgb, var(--_on-bar) 78%, transparent);
+}
+
+.toast-action,
+.toast-close {
+  align-self: center;
+  flex-shrink: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--_accent);
+    outline-offset: -2px;
+  }
+}
+
+.toast-action {
+  padding: 8px;
+  color: var(--_accent);
+  font-size: 0.8125rem;
+  font-weight: 700;
+
+  &:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+}
+
+.toast-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--_on-bar);
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--_on-bar) 16%, transparent);
+  }
+}
+
+@media (max-width: 600px) {
+  :host {
+    --_toast-inset: var(--ngx-tilesmith-toast-inset, 12px);
+    left: calc(var(--_toast-inset) + env(safe-area-inset-left));
+    right: calc(var(--_toast-inset) + env(safe-area-inset-right));
+    align-items: stretch;
+    transform: none;
+  }
+
+  .toast {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transition: none;
+  }
+}

@@ -1,0 +1,65 @@
+<nav class="ngx-tilesmith-breadcrumb" [attr.aria-label]="ariaLabel()">
+  <ol role="list">
+    @for (item of visible(); let first = $first, last = $last; track $index) {
+      <li>
+        @if (item.route && isClickable(item)) {
+          <a
+            class="ngx-tilesmith-breadcrumb-item"
+            [routerLink]="item.route"
+            [queryParams]="item.queryParams"
+          >
+            {{ item.label }}
+          </a>
+        } @else if (item.action && isClickable(item)) {
+          <button type="button" class="ngx-tilesmith-breadcrumb-item" (click)="onItemClick(item)">
+            {{ item.label }}
+          </button>
+        } @else {
+          <span
+            class="ngx-tilesmith-breadcrumb-item"
+            [class.is-active]="item.active"
+            [class.is-disabled]="item.disabled || disabled()"
+            [attr.aria-current]="item.active ? 'page' : null"
+          >
+            {{ item.label }}
+          </span>
+        }
+        @if (!last) {
+          <span class="ngx-tilesmith-breadcrumb-separator" aria-hidden="true">
+            <ngx-tilesmith-icon name="chevron_right" />
+          </span>
+        }
+      </li>
+      @if (first && hidden().length > 0) {
+        <li>
+          <button
+            type="button"
+            class="ngx-tilesmith-breadcrumb-item"
+            [cdkMenuTriggerFor]="hiddenSteps"
+            [disabled]="disabled()"
+            [attr.aria-label]="moreLabel()"
+          >
+            …
+          </button>
+          <span class="ngx-tilesmith-breadcrumb-separator" aria-hidden="true">
+            <ngx-tilesmith-icon name="chevron_right" />
+          </span>
+        </li>
+      }
+    }
+  </ol>
+</nav>
+
+<ng-template #hiddenSteps>
+  <ngx-tilesmith-menu>
+    @for (item of hidden(); track $index) {
+      @if (item.route && isClickable(item)) {
+        <a cdkMenuItem [routerLink]="item.route" [queryParams]="item.queryParams">{{ item.label }}</a>
+      } @else {
+        <button cdkMenuItem type="button" [cdkMenuItemDisabled]="!isClickable(item)" (cdkMenuItemTriggered)="onItemClick(item)">
+          {{ item.label }}
+        </button>
+      }
+    }
+  </ngx-tilesmith-menu>
+</ng-template>

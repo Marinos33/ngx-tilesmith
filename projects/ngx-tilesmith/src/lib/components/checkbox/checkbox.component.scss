@@ -1,0 +1,51 @@
+@use '../../styles/tilesmith' as ts;
+
+// Tilesmith Checkbox. Customizable: the shared theme tokens.
+
+:host {
+  @include ts.tokens;
+  display: block;
+  color: var(--_ink);
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+.cb-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 40px;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  cursor: pointer;
+
+  &.is-disabled {
+    cursor: not-allowed;
+  }
+
+  &.is-disabled .cb-text {
+    opacity: 0.5;
+  }
+}
+
+.cb-text:empty {
+  display: none;
+}
+
+.cb-box {
+  @include ts.checkbox(20px);
+
+  &[aria-invalid] {
+    border-color: var(--_danger);
+  }
+}
+
+// Under the text, not under the box.
+.cb-note {
+  display: block;
+  margin: -6px 0 0 30px;
+}

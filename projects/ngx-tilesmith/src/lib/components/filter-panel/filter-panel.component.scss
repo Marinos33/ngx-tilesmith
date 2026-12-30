@@ -1,0 +1,151 @@
+@use '../../styles/tilesmith' as ts;
+
+:host {
+  @include ts.tokens;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+.fp-trigger,
+.fp-chip {
+  --ngx-tilesmith-icon-size: 18px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border: 2px solid var(--_ink);
+  border-radius: var(--_radius-button);
+  background-color: var(--_surface);
+  color: var(--_ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-radius 0.18s ease, background-color 0.15s ease;
+
+  &:hover {
+    border-radius: var(--_radius-button-hover);
+    background-color: var(--_field);
+  }
+
+  &:focus-visible {
+    @include ts.focus-ring;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// Smaller than the trigger, so a row of them stays quiet.
+.fp-chip {
+  --ngx-tilesmith-icon-size: 14px;
+
+  height: 30px;
+  padding: 0 8px 0 12px;
+  border: 0;
+  border-radius: var(--_radius-mark);
+  background-color: var(--_selected);
+  font-size: 0.8125rem;
+}
+
+.fp-count {
+  min-width: 20px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border-radius: var(--_radius-badge);
+  background-color: var(--_accent);
+  color: var(--_on-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  text-align: center;
+}
+
+.fp-panel {
+  @include ts.panel;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: min(420px, calc(100vw - 32px));
+  max-height: 80vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px;
+
+  // As wide as a phone with its margins: the overlay then lands at the edge, and these keep the panel off it.
+  @media (max-width: 452px) {
+    margin: 0 16px;
+  }
+}
+
+.fp-title {
+  @include ts.heading;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.fp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  input {
+    @include ts.checkbox;
+  }
+}
+
+.fp-shown {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    padding: 0;
+    margin-bottom: 4px;
+    font-size: 0.8125rem;
+    color: var(--_muted);
+  }
+}
+
+.fp-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fp-pending {
+  margin: 0;
+  color: var(--_danger);
+  font-size: 0.8125rem;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.fp-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fp-spacer {
+  flex: 1;
+}

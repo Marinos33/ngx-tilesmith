@@ -1,0 +1,11 @@
+@use '../../styles/tilesmith' as ts;
+
+// Quieter than the grid around it: its header is a field, not a second bar.
+:host {
+  @include ts.tokens;
+  --ngx-tilesmith-grid-header-bg: var(--ngx-tilesmith-master-detail-header-bg, var(--_field));
+  --ngx-tilesmith-grid-header-text: var(--ngx-tilesmith-master-detail-header-text, var(--_ink));
+  --ngx-tilesmith-grid-radius: var(--ngx-tilesmith-master-detail-radius, var(--_radius-field));
+
+  display: block;
+}

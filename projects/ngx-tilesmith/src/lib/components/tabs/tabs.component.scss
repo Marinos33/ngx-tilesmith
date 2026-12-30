@@ -1,0 +1,107 @@
+@use '../../styles/tilesmith' as ts;
+
+// Tilesmith Tabs. Customizable: `--ngx-tilesmith-tabs-{radius,panel-padding}` and the shared theme tokens.
+
+:host {
+  @include ts.tokens;
+  --ngx-tilesmith-icon-size: 18px;
+
+  display: block;
+  min-width: 0;
+  color: var(--_ink);
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+// Scrolls sideways rather than wrapping: a second row of tabs would detach from its panel.
+.tabs-list {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  // Room for the focus ring, which the scroll area would cut.
+  padding: 5px 5px 0;
+  margin: -5px -5px 0;
+  scrollbar-width: none;
+  // The line under the tabs, which stops where the panel does.
+  background: linear-gradient(var(--_ink), var(--_ink)) 5px 100% / calc(100% - 10px) 2px no-repeat;
+}
+
+.tabs-tab {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-radius 0.18s ease;
+
+  &:hover:not([aria-disabled='true'], [aria-selected='true']) {
+    border-radius: var(--ngx-tilesmith-tabs-radius, 0 14px 0 0);
+    background-color: var(--_field);
+  }
+
+  &[aria-selected='true'] {
+    border-radius: var(--ngx-tilesmith-tabs-radius, 0 14px 0 0);
+    background-color: var(--_primary);
+    color: var(--_on-primary);
+  }
+
+  &:focus-visible {
+    @include ts.focus-ring(-1px);
+    position: relative;
+  }
+
+  &[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  @media (forced-colors: active) {
+    &[aria-selected='true'] {
+      outline: 2px solid;
+      outline-offset: -4px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.tabs-badge {
+  min-width: 20px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border-radius: var(--_radius-badge);
+  background-color: var(--_accent);
+  color: var(--_on-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  text-align: center;
+}
+
+.tabs-panel {
+  padding: var(--ngx-tilesmith-tabs-panel-padding, 20px 0 0);
+  outline-offset: 4px;
+
+  &[inert] {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--_primary);
+  }
+}

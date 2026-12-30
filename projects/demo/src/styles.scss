@@ -1,0 +1,569 @@
+
+// Application styles: document defaults, opt-in overlay classes and the demo pages' chrome.
+// The library's theme tokens, which consumers can reuse, are in `styles/tilesmith-theme.css`.
+
+// ---------------------------------------------------------------------------
+// Document defaults
+// ---------------------------------------------------------------------------
+
+html {
+  // In-page navigation (the sidebar's component links) jumps by default;
+  // `scroll-margin-top` on `.demo-section` handles where it lands.
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+:root {
+  --app-page: light-dark(var(--ngx-tilesmith-field), color-mix(in srgb, var(--ngx-tilesmith-bar) 70%, var(--ngx-tilesmith-surface)));
+}
+
+html,
+body {
+  margin: 0;
+  font-family: var(--ngx-tilesmith-font);
+  background: var(--app-page);
+  color: var(--ngx-tilesmith-ink);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--ngx-tilesmith-font-heading);
+}
+
+// --- Shared demo-page chrome ---
+// One alignment rule for the whole page: everything starts on the left margin.
+
+.demo-section {
+  margin-bottom: 72px;
+  // The sidebar scrolls to these by id; keep the landing offset in CSS rather
+  // than assigning `scrollMarginTop` from the click handler.
+  scroll-margin-top: 84px;
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--ngx-tilesmith-ink);
+    text-wrap: balance;
+  }
+}
+
+.section-header {
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  // A hairline instead of a centred block: it marks where a section starts
+  // without pulling the eye to the middle of the page.
+  border-bottom: 2px solid var(--ngx-tilesmith-ink);
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin: 0 0 12px;
+    color: var(--ngx-tilesmith-ink);
+    text-wrap: balance;
+  }
+
+  .section-description {
+    font-size: 1rem;
+    color: var(--ngx-tilesmith-muted);
+    // ~70 characters. The old 800px ran to well over 100 on a wide screen,
+    // which is where the eye starts losing the line it is on.
+    max-width: 68ch;
+    margin: 0;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+}
+
+.demo-description {
+  margin-bottom: 1.5rem;
+  max-width: 68ch;
+  color: var(--ngx-tilesmith-muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.feature-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 28px;
+
+  margin-top: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px 7px 10px;
+    border-radius: 0 0 12px 0;
+    background-color: var(--ngx-tilesmith-surface);
+    color: var(--ngx-tilesmith-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+
+    // One tile of the pattern, turning from one item to the next.
+    &::before {
+      content: '';
+      width: 14px;
+      height: 14px;
+      border-radius: 0 100% 0 0;
+      background-color: var(--ngx-tilesmith-primary);
+    }
+
+    &:nth-child(even)::before {
+      border-radius: 0 0 0 100%;
+      background-color: var(--ngx-tilesmith-accent);
+    }
+  }
+}
+
+.features-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin-bottom: 48px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--ngx-tilesmith-field);
+  padding: 16px;
+  border-radius: 12px;
+  border: 2px solid var(--ngx-tilesmith-field);
+
+  .feature-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  span:last-child {
+    color: var(--ngx-tilesmith-muted);
+    font-weight: 500;
+  }
+}
+
+.demo-card {
+  background: var(--ngx-tilesmith-surface);
+  border-radius: 0 28px 0 0;
+  padding: 28px;
+  margin-bottom: 24px;
+
+  h2 {
+    font-size: 1.15rem;
+    font-weight: 500;
+    margin: 0 0 8px;
+    color: var(--ngx-tilesmith-ink);
+  }
+
+  .demo-card-description {
+    max-width: 68ch;
+    color: var(--ngx-tilesmith-muted);
+    margin: 0 0 20px;
+    line-height: 1.6;
+  }
+}
+
+.demo-controls {
+  margin-bottom: 1.5rem;
+
+  h2 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0 0 16px;
+    color: var(--ngx-tilesmith-ink);
+  }
+
+  .control-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  // A plain button, not the library's, so it needs its own states.
+  .demo-button {
+    padding: 0.5rem 1rem;
+    background-color: var(--ngx-tilesmith-primary);
+    color: var(--ngx-tilesmith-on-primary);
+    border: none;
+    border-radius: 0 0 12px 0;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--ngx-tilesmith-on-primary) 12%, var(--ngx-tilesmith-primary));
+    }
+
+    &:active {
+      transform: translateY(1px);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ngx-tilesmith-primary);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.demo-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.demo-item,
+.demo-output {
+  background: var(--ngx-tilesmith-surface);
+  border: 2px solid var(--ngx-tilesmith-field);
+  padding: 1.5rem;
+  border-radius: 0 16px 0 0;
+
+  h2 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    color: var(--ngx-tilesmith-ink);
+    font-size: 1.1rem;
+  }
+}
+
+.demo-output p {
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+  color: var(--ngx-tilesmith-muted);
+}
+
+// A code sample used to sit in a bordered, tinted box that itself held a
+// second bordered, tinted <pre> — inside a bordered card. Three frames around
+// one snippet. Only the <pre> keeps a tint now; the heading carries the rest.
+.code-example {
+  margin-top: 24px;
+
+  h3 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin: 0 0 8px;
+    color: var(--ngx-tilesmith-muted);
+  }
+
+  pre {
+    background: var(--ngx-tilesmith-field);
+    color: var(--ngx-tilesmith-ink);
+    padding: 16px;
+    border-radius: 0 16px 0 0;
+    overflow-x: auto;
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.6;
+
+    code {
+      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+      background: none;
+      padding: 0;
+    }
+  }
+}
+
+// --- API reference tables ---
+// Defined once so every demo gets them; component-level copies still override where a demo differs.
+.api-reference-section {
+  margin-top: 40px;
+
+  h2 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0 0 8px;
+    color: var(--ngx-tilesmith-ink);
+  }
+
+  h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin: 28px 0 8px;
+    color: var(--ngx-tilesmith-ink);
+  }
+
+  p {
+    margin: 0 0 4px;
+    max-width: 68ch;
+    color: var(--ngx-tilesmith-muted);
+    line-height: 1.6;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 20px;
+    color: var(--ngx-tilesmith-muted);
+    line-height: 1.8;
+  }
+}
+
+.api-table-scroll {
+  overflow-x: auto;
+  margin: 12px 0;
+}
+
+.api-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 0.85rem;
+
+  th,
+  td {
+    padding: 10px 14px;
+    border: 2px solid var(--ngx-tilesmith-field);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background-color: var(--ngx-tilesmith-field);
+    font-weight: 600;
+    color: var(--ngx-tilesmith-ink);
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    background-color: var(--ngx-tilesmith-surface);
+
+    &:hover {
+      background-color: var(--ngx-tilesmith-field);
+    }
+  }
+
+  td {
+    color: var(--ngx-tilesmith-muted);
+  }
+
+  code {
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    background-color: var(--ngx-tilesmith-field);
+    color: var(--ngx-tilesmith-ink);
+    padding: 2px 5px;
+    font-size: 0.8rem;
+  }
+}
+// ---------------------------------------------------------------------------
+// Per-demo containers
+// ---------------------------------------------------------------------------
+
+.breadcrumb-examples {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.example-item {
+  padding: 16px;
+  background: var(--ngx-tilesmith-surface);
+  border: 2px solid var(--ngx-tilesmith-field);
+  border-radius: 0 16px 0 0;
+
+  h3 {
+    color: var(--ngx-tilesmith-ink);
+  }
+}
+
+.sidebar-demo-container {
+  display: flex;
+  height: 600px;
+  border: 2px solid var(--ngx-tilesmith-field);
+  border-radius: 0 16px 0 0;
+  overflow: hidden;
+  background: var(--app-page);
+
+  .mock-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: var(--ngx-tilesmith-surface);
+    border-bottom: 2px solid var(--ngx-tilesmith-ink);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 16px;
+    z-index: 1000;
+
+    h3 {
+      margin: 0;
+      color: var(--ngx-tilesmith-ink);
+    }
+  }
+
+  lib-responsive-sidebar {
+    margin-top: 60px;
+  }
+
+  .mock-content {
+    flex: 1;
+    padding: 24px;
+    background: var(--ngx-tilesmith-surface);
+    margin-top: 60px;
+
+    h2 {
+      margin-bottom: 16px;
+      color: var(--ngx-tilesmith-ink);
+    }
+
+    p {
+      color: var(--ngx-tilesmith-muted);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+  }
+}
+
+// Dark theme support for demo components is handled by CSS variables
+
+// ---------------------------------------------------------------------------
+// Responsive
+// ---------------------------------------------------------------------------
+
+// Responsive styles for demo components
+@media (max-width: 768px) {
+  .demo-content {
+    grid-template-columns: 1fr !important;
+  }
+
+  .features-list {
+    grid-template-columns: 1fr !important;
+  }
+
+  .feature-highlights {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .highlight-item {
+    justify-content: center;
+  }
+
+  .demo-controls .control-buttons {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sidebar-demo-container {
+    flex-direction: column;
+    height: auto;
+
+    .mock-header {
+      position: static;
+      margin-bottom: 16px;
+    }
+
+    .mock-content {
+      margin-top: 0;
+      padding: 16px;
+    }
+  }
+
+  .breadcrumb-examples {
+    gap: 16px;
+  }
+
+  .code-examples {
+    grid-template-columns: 1fr !important;
+  }
+
+  .button-grid,
+  .card-grid,
+  .input-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+// The tables scroll by themselves on a phone, and samples everywhere.
+.demo-section pre {
+  overflow-x: auto;
+}
+
+// Selectors and type names are long words, wider than a small phone.
+.demo-section :is(h1, h2, h3, p, li) {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .api-table {
+    display: block;
+    overflow-x: auto;
+
+    td:last-child {
+      min-width: 220px;
+    }
+  }
+}
+
+// Rows of small live examples.
+.demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 20px;
+  align-items: center;
+}
+
+.demo-row-after {
+  margin-top: 20px;
+}
+
+.demo-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 20px 24px;
+  align-items: start;
+}
+
+.demo-field-wide {
+  grid-column: 1 / -1;
+}
+
+.demo-indent {
+  padding-left: 30px;
+}
+
+.demo-panel-text {
+  margin: 0;
+  color: var(--ngx-tilesmith-muted);
+  line-height: 1.6;
+}
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 36px;
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+  }
+
+  ngx-tilesmith-icon {
+    --ngx-tilesmith-icon-size: 22px;
+
+    color: var(--ngx-tilesmith-primary);
+  }
+}

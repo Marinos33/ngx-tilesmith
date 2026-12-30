@@ -1,0 +1,97 @@
+@use '../../styles/tilesmith' as ts;
+
+// Tilesmith Radio Group. Customizable: `--ngx-tilesmith-radius-radio` and the shared theme tokens.
+
+:host {
+  @include ts.tokens;
+  display: block;
+  color: var(--_ink);
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+.rg-label {
+  @include ts.label;
+  margin-bottom: 0;
+}
+
+.rg-required {
+  color: var(--_danger);
+}
+
+.rg-options {
+  display: flex;
+  flex-direction: column;
+
+  &.is-row {
+    flex-flow: row wrap;
+    column-gap: 24px;
+  }
+}
+
+.rg-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 40px;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  cursor: pointer;
+
+  &.is-disabled {
+    cursor: not-allowed;
+
+    .rg-text {
+      opacity: 0.5;
+    }
+  }
+}
+
+.rg-description {
+  display: block;
+  color: var(--_muted);
+  font-size: 0.8125rem;
+}
+
+// Round until it is picked, then a quarter disc: never mistaken for a checkbox.
+.rg-box {
+  appearance: none;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 2px solid var(--_ink);
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transition: border-radius 0.18s ease;
+
+  &:checked {
+    border-color: var(--_primary);
+    border-radius: var(--ngx-tilesmith-radius-radio, 100% 0 0 0);
+    background-color: var(--_primary);
+  }
+
+  &:focus-visible {
+    @include ts.focus-ring(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  // Forced colours drop the backgrounds: hand the button back to the browser.
+  @media (forced-colors: active) {
+    appearance: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

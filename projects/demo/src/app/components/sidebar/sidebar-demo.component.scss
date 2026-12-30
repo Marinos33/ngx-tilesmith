@@ -1,0 +1,39 @@
+.sidebar-demo-wrapper {
+  height: 420px;
+  border: 2px solid var(--ngx-tilesmith-field);
+  overflow: hidden;
+  position: relative;
+  // Below 768px the embedded sidebar's fixed mobile toggle would land on the page shell's own.
+  // A containing block keeps it inside the demo frame.
+  contain: layout;
+
+  ngx-tilesmith-sidebar {
+    --ngx-tilesmith-sidebar-width: 230px;
+    height: 100%;
+  }
+
+  .demo-content {
+    display: block;
+    padding: 24px;
+    background: var(--ngx-tilesmith-surface);
+    height: 100%;
+    box-sizing: border-box;
+    overflow: auto;
+
+    h3 {
+      margin-top: 0;
+      margin-bottom: 16px;
+      color: var(--ngx-tilesmith-ink);
+    }
+
+    p {
+      color: var(--ngx-tilesmith-muted);
+      line-height: 1.6;
+      margin-bottom: 16px;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+}

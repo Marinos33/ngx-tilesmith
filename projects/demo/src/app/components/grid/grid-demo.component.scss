@@ -1,0 +1,122 @@
+.ngx-tilesmith-demo-section {
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0 0 8px;
+    color: var(--ngx-tilesmith-ink);
+  }
+}
+
+.ngx-tilesmith-demo-description {
+  margin: 0 0 8px;
+  max-width: 70ch;
+  color: var(--ngx-tilesmith-muted);
+  line-height: 1.6;
+}
+
+.ngx-tilesmith-last-event {
+  margin: 0 0 16px;
+  font-size: 0.85rem;
+  color: var(--ngx-tilesmith-muted);
+
+  code {
+    font-family: 'Courier New', monospace;
+    background-color: var(--ngx-tilesmith-field);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+}
+
+.ngx-tilesmith-grid-demo-container {
+  height: 480px;
+}
+
+// The first grid sits straight in the section, not in a .demo-card, so it gets
+// the cards' own 24px gap by hand or the next card touches it.
+.ngx-tilesmith-last-event + .ngx-tilesmith-grid-demo-container {
+  margin-bottom: 24px;
+}
+
+// Custom cell rendering projected into the grid through `ngxTilesmithCellDef`. The
+// styles live here, in the calling component, not in the library.
+.grid-demo-status {
+  text-transform: capitalize;
+}
+
+.api-reference-section {
+  margin-top: 40px;
+
+  h2 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0 0 8px;
+    color: var(--ngx-tilesmith-ink);
+  }
+
+  h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin: 28px 0 8px;
+    color: var(--ngx-tilesmith-ink);
+  }
+
+  p {
+    margin: 0 0 4px;
+    color: var(--ngx-tilesmith-muted);
+    line-height: 1.6;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 20px;
+    color: var(--ngx-tilesmith-muted);
+    line-height: 1.8;
+  }
+
+  .ngx-tilesmith-import-note {
+    margin-top: 12px;
+    font-size: 0.85rem;
+  }
+}
+
+.api-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 0.85rem;
+
+  th,
+  td {
+    padding: 10px 14px;
+    border: 2px solid var(--ngx-tilesmith-field);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background-color: var(--ngx-tilesmith-field);
+    font-weight: 600;
+    color: var(--ngx-tilesmith-ink);
+  }
+
+  tbody tr {
+    background-color: var(--ngx-tilesmith-surface);
+
+    &:hover {
+      background-color: var(--ngx-tilesmith-field);
+    }
+  }
+
+  td {
+    color: var(--ngx-tilesmith-muted);
+  }
+
+  code {
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    background-color: var(--ngx-tilesmith-field);
+    color: var(--ngx-tilesmith-ink);
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+  }
+}

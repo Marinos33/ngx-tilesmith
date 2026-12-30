@@ -1,0 +1,59 @@
+@use '../../styles/tilesmith' as ts;
+
+:host {
+  @include ts.tokens;
+  display: inline-block;
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+// In the colour of the text around it, so that it fits a header bar as well as a page.
+.trigger {
+  @include ts.icon-button(40px);
+  --ngx-tilesmith-icon-size: 22px;
+  color: inherit;
+
+  &:hover:not(:disabled) {
+    background-color: color-mix(in srgb, currentColor 16%, transparent);
+    color: inherit;
+  }
+
+  &.has-name {
+    --ngx-tilesmith-icon-size: 20px;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    padding: 0 12px;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+}
+
+.name {
+  flex: 1;
+}
+
+// Three tiles of the pattern, in the theme's colours.
+.swatch {
+  display: flex;
+  flex-shrink: 0;
+
+  span {
+    width: 16px;
+    height: 16px;
+    border-radius: 100% 0 0 0;
+  }
+
+  span:nth-child(2) {
+    border-radius: 0 0 100% 0;
+  }
+
+  span:nth-child(3) {
+    border-radius: 0 100% 0 0;
+  }
+}

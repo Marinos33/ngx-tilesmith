@@ -1,0 +1,285 @@
+@use '../../styles/tilesmith' as ts;
+
+// Tilesmith Sidebar. Customizable: `--ngx-tilesmith-sidebar-*` and `--ngx-tilesmith-rail-width` below.
+
+:host {
+  @include ts.tokens;
+  --_sidebar-width: var(--ngx-tilesmith-sidebar-width, 260px);
+  --_rail-width: var(--ngx-tilesmith-rail-width, 72px);
+  // Strong ease-in-out for the rail width morph — this is content moving/
+  // resizing on screen, not entering or exiting, so ease-out (built for
+  // entrances) would feel wrong here.
+  --_ease-in-out: var(--ngx-tilesmith-ease-in-out, cubic-bezier(0.77, 0, 0.175, 1));
+  --_bg: var(--ngx-tilesmith-bg, var(--_surface));
+  --_text-color: var(--ngx-tilesmith-text-color, var(--_ink));
+  --_hover-bg: var(--ngx-tilesmith-hover-bg, var(--_field));
+  --_pressed-bg: var(--ngx-tilesmith-pressed-bg, var(--_selected));
+  --_selected-bg: var(--ngx-tilesmith-selected-bg, var(--_primary));
+  --_selected-color: var(--ngx-tilesmith-selected-color, var(--_on-primary));
+
+  display: block;
+  height: 100%;
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+.ngx-tilesmith-container {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.ngx-tilesmith-content {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+}
+
+.ngx-tilesmith-drawer {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: var(--_sidebar-width);
+  // Closed beside the page: slid out by its own width, so the page takes the room.
+  margin-left: calc(-1 * var(--_sidebar-width));
+  visibility: hidden;
+  border-right: 2px solid var(--_field);
+  background-color: var(--_bg);
+  outline: 0;
+  transition: width 220ms var(--_ease-in-out), margin-left 260ms var(--_ease-in-out),
+    transform 260ms var(--_ease-in-out), visibility 0s var(--_hide-delay, 260ms);
+
+  // Visible at once when it opens: a hidden element cannot take the focus.
+  &.is-open {
+    --_hide-delay: 0s;
+
+    margin-left: 0;
+    visibility: visible;
+  }
+
+  &.rail {
+    width: var(--_rail-width);
+
+    &:not(.is-open) {
+      margin-left: calc(-1 * var(--_rail-width));
+    }
+  }
+}
+
+.is-over .ngx-tilesmith-drawer {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 4;
+  max-width: calc(100% - 48px);
+  margin-left: 0;
+  border-right-color: var(--_ink);
+
+  &:not(.is-open) {
+    transform: translateX(-100%);
+  }
+}
+
+.ngx-tilesmith-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background-color: rgb(14 9 34 / 55%);
+}
+
+.ngx-tilesmith-sidebar {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ngx-tilesmith-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--ngx-tilesmith-sidebar-header-height, 60px);
+  padding: 0 12px;
+  border-bottom: 2px solid var(--_field);
+
+  .ngx-tilesmith-sidebar.rail & {
+    justify-content: center;
+    padding: 0 8px;
+  }
+}
+
+.ngx-tilesmith-title-link {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.ngx-tilesmith-title {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  // Lands the title's first glyph on the same x as the menu icons below it
+  // (header padding 12 + 6 == menu padding 8 + row padding 10).
+  padding-left: 6px;
+  @include ts.heading;
+  font-size: 0.9375rem;
+  color: var(--_text-color);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ngx-tilesmith-icon-btn {
+  @include ts.icon-button;
+
+  &:hover {
+    background-color: var(--_hover-bg);
+    color: var(--_text-color);
+  }
+
+  &:active {
+    background-color: var(--_pressed-bg);
+  }
+}
+
+.ngx-tilesmith-rail-toggle {
+  margin-left: auto;
+
+  .ngx-tilesmith-sidebar.rail & {
+    margin-left: 0;
+  }
+}
+
+// Search reveal — see menu-list's .menu-collapse for why a transition
+// (not a keyframe) is used: both opening and closing animate, and a fast
+// double-toggle interrupts smoothly instead of restarting from zero.
+.ngx-tilesmith-search-collapse {
+  overflow: hidden;
+  max-height: 0;
+  flex-shrink: 0;
+  transition: max-height 180ms ease;
+
+  &.is-open {
+    max-height: 64px;
+  }
+}
+
+.ngx-tilesmith-search {
+  @include ts.field-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  margin: 12px 12px 4px;
+  padding: 0 4px 0 10px;
+
+  &:has(.ngx-tilesmith-search-input:focus-visible) {
+    border-color: var(--_primary);
+  }
+}
+
+.ngx-tilesmith-search-icon {
+  color: var(--_muted);
+}
+
+.ngx-tilesmith-search-input {
+  @include ts.bare-input;
+  flex: 1;
+  font-size: 0.875rem;
+}
+
+.ngx-tilesmith-search-clear {
+  @include ts.icon-button(28px);
+}
+
+.ngx-tilesmith-menu-items {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 10px;
+  min-height: 0;
+
+  .ngx-tilesmith-sidebar.rail & {
+    padding: 10px 12px;
+  }
+
+  // Firefox has no ::-webkit-scrollbar; the standard properties cover it and
+  // Chromium keeps the finer 6px track below.
+  scrollbar-width: thin;
+  scrollbar-color: var(--_field) transparent;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--_field);
+    border-radius: 0;
+  }
+}
+
+.ngx-tilesmith-bottom-text {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  flex-shrink: 0;
+  padding: 10px 16px;
+  text-align: center;
+  font-size: 0.75rem;
+  background-color: var(--_bg);
+  color: var(--_muted);
+  border-top: 2px solid var(--_field);
+}
+
+.ngx-tilesmith-mobile-toggle {
+  position: fixed;
+  right: calc(20px + env(safe-area-inset-right));
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ngx-tilesmith-sidebar-toggle-radius, var(--ngx-tilesmith-radius-button, 0 0 22px 0));
+  background-color: var(--_primary);
+  color: var(--_on-primary);
+  cursor: pointer;
+  transition: transform 0.1s ease;
+
+  &:active {
+    transform: scale(0.94);
+  }
+
+  &:focus-visible {
+    @include ts.focus-ring;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ngx-tilesmith-drawer,
+  .ngx-tilesmith-search-collapse,
+  .ngx-tilesmith-mobile-toggle {
+    transition: none;
+  }
+
+  .ngx-tilesmith-mobile-toggle:active {
+    transform: none;
+  }
+}

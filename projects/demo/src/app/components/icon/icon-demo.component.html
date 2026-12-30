@@ -1,0 +1,49 @@
+<section id="icon-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Icon</h1>
+    <p class="section-description">One icon by name, in the size and colour of the text around it. The set below ships with the library, so no icon font has to load.</p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Icon feature highlights">
+    <li>{{ names.length }} drawn icons</li>
+    <li>Your own SVG paths</li>
+    <li>Icon font as fallback</li>
+  </ul>
+
+  <div class="demo-card">
+    <h2>Drawn icons</h2>
+    <p class="demo-card-description">Every name the library draws. Use them wherever a component takes an icon name.</p>
+    <div class="demo-fields">
+      <ngx-tilesmith-text-field label="Search the icons" placeholder="arrow, mail, user…" [value]="search()" (valueChange)="search.set($event)" />
+    </div>
+    <p class="demo-card-description demo-row-after" id="icon-count" role="status">{{ found().length }} of {{ names.length }} icons</p>
+    <ul class="icon-grid">
+      @for (name of found(); track name) {
+        <li>
+          <ngx-tilesmith-icon [name]="name" />
+          <code>{{ name }}</code>
+        </li>
+      }
+    </ul>
+    @if (found().length === 0) {
+      <ngx-tilesmith-empty-state icon="search_off" title="No icon with that name" message="Add your own with provideTilesmithIcons()." [compact]="true" />
+    }
+  </div>
+
+  <div class="demo-card">
+    <h2>Usage</h2>
+    <div class="code-example">
+      <pre><code>{{ usage }}</code></pre>
+    </div>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>API reference</h2>
+    <app-api-table heading="Inputs" [rows]="inputs" />
+    <app-api-table heading="CSS variables" [rows]="variables" />
+    <h3>Notes</h3>
+    <ul>
+      <li>Always decorative: the button or the text around it carries the name for assistive technology.</li>
+    </ul>
+  </div>
+</section>

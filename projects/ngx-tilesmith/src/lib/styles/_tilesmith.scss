@@ -1,0 +1,426 @@
+// Shared by the component stylesheets. Emits CSS only through its mixins.
+// Public variables are read with a fallback and never declared, so an application can set
+// `--ngx-tilesmith-*` anywhere above a component: on `:root`, on a section or on one element.
+
+@mixin tokens {
+  --_ink: var(--ngx-tilesmith-ink, light-dark(#1d1738, #f3f0ff));
+  --_muted: var(--ngx-tilesmith-muted, light-dark(#5d5779, #b9b2d9));
+  --_surface: var(--ngx-tilesmith-surface, light-dark(#ffffff, #1f1840));
+  --_field: var(--ngx-tilesmith-field, light-dark(#efecf9, #2e2658));
+  --_bar: var(--ngx-tilesmith-bar, light-dark(#1d1738, #0e0922));
+  --_on-bar: var(--ngx-tilesmith-on-bar, #ffffff);
+  --_primary: var(--ngx-tilesmith-primary, light-dark(#3b2bd6, #a99fff));
+  --_on-primary: var(--ngx-tilesmith-on-primary, light-dark(#ffffff, #1d1738));
+  --_accent: var(--ngx-tilesmith-accent, #ffc93c);
+  --_on-accent: var(--ngx-tilesmith-on-accent, #1d1738);
+  --_selected: var(--ngx-tilesmith-selected, light-dark(#e2ddff, #40357a));
+  --_danger: var(--ngx-tilesmith-danger, light-dark(#c9361a, #ff8b70));
+  --_on-danger: var(--ngx-tilesmith-on-danger, light-dark(#ffffff, #1d1738));
+
+  // Whole `border-radius` values: one rounded corner by default, `8px` or `0` works as well.
+  --_radius-field: var(--ngx-tilesmith-radius-field, 0 12px 0 0);
+  --_radius-field-hover: var(--ngx-tilesmith-radius-field-hover, var(--ngx-tilesmith-radius-field, 0 22px 0 0));
+  --_radius-panel: var(--ngx-tilesmith-radius-panel, 0 0 34px 0);
+  --_radius-mark: var(--ngx-tilesmith-radius-mark, 0 0 8px 0);
+  --_radius-badge: var(--ngx-tilesmith-radius-badge, 0 8px 0 0);
+  --_radius-button: var(--ngx-tilesmith-radius-button, 0 0 14px 0);
+  --_radius-button-hover: var(--ngx-tilesmith-radius-button-hover, var(--ngx-tilesmith-radius-button, 0 0 22px 0));
+
+  font-family: var(--ngx-tilesmith-font, inherit);
+}
+
+@mixin heading {
+  font-family: var(--ngx-tilesmith-font-heading, inherit);
+  font-weight: var(--ngx-tilesmith-font-heading-weight, 700);
+}
+
+// Two rings, one light and one dark: at least one stays visible on any background.
+@mixin focus-ring($offset: 0px) {
+  outline: 2px solid var(--_ink);
+  outline-offset: $offset + 3px;
+
+  // Inside the element, the accent ring goes inward too: a negative spread would hide it.
+  @if $offset <= -3px {
+    box-shadow: inset 0 0 0 (-1px - $offset) var(--_accent);
+  } @else {
+    box-shadow: 0 0 0 ($offset + 3px) var(--_accent);
+  }
+}
+
+// Rendered in an overlay: undo text styles the surrounding page may pass down.
+@mixin panel {
+  box-sizing: border-box;
+  border: 2px solid var(--_ink);
+  border-radius: var(--_radius-panel);
+  background-color: var(--_surface);
+  color: var(--_ink);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
+}
+
+@mixin field-box {
+  box-sizing: border-box;
+  border: 0 solid var(--_ink);
+  border-bottom-width: 2px;
+  border-radius: var(--_radius-field);
+  background-color: var(--_field);
+  color: var(--_ink);
+}
+
+@mixin bare-input {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+
+  &::placeholder {
+    color: var(--_muted);
+    opacity: 1;
+  }
+}
+
+@mixin label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--_ink);
+}
+
+// Work in progress: a tile that turns by quarters rather than a ring.
+@mixin quarter-turn($size) {
+  width: $size;
+  height: $size;
+  border-radius: 0 100% 0 0;
+  background-color: var(--_primary);
+  animation: ngx-tilesmith-quarter-turn 1.2s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+
+  @at-root {
+    @keyframes ngx-tilesmith-quarter-turn {
+      25% {
+        transform: rotate(90deg);
+      }
+      50% {
+        transform: rotate(180deg);
+      }
+      75% {
+        transform: rotate(270deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+  }
+}
+
+// Read by assistive technology only.
+@mixin visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Square button holding one icon.
+@mixin icon-button($size: 36px) {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: $size;
+  height: $size;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--_muted);
+  cursor: pointer;
+  // No hover scale: it would nudge the controls beside it.
+  transition: background-color 0.15s ease, color 0.15s ease, border-radius 0.18s ease;
+
+  &:hover:not(:disabled) {
+    border-radius: var(--_radius-mark);
+    background-color: var(--_field);
+    color: var(--_ink);
+  }
+
+  &:focus-visible {
+    @include focus-ring(-6px);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// On `<input type="checkbox">`: native behaviour and semantics, drawn as a tile.
+@mixin checkbox($size: 18px) {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-content: center;
+  flex-shrink: 0;
+  width: $size;
+  height: $size;
+  margin: 0;
+  border: 2px solid var(--_ink);
+  background: none;
+  color: var(--_on-primary);
+  cursor: pointer;
+  transition: border-radius 0.18s ease;
+
+  &::before {
+    content: '';
+    width: calc(#{$size} - 8px);
+    height: calc(#{$size} - 8px);
+  }
+
+  &:checked,
+  &:indeterminate {
+    border-color: var(--_primary);
+    border-radius: var(--_radius-mark);
+    background-color: var(--_primary);
+  }
+
+  &:checked::before {
+    background-color: currentColor;
+    clip-path: polygon(8% 48%, 22% 34%, 41% 55%, 78% 12%, 93% 25%, 42% 84%);
+  }
+
+  &:indeterminate::before {
+    background-color: currentColor;
+    clip-path: inset(38% 5%);
+  }
+
+  &:focus-visible {
+    @include focus-ring(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  // Forced colours drop the backgrounds: hand the box back to the browser.
+  @media (forced-colors: active) {
+    appearance: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// The tick of an option in a multiple listbox: the option itself carries `aria-selected`.
+@mixin option-mark($size: 18px) {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: $size;
+  height: $size;
+  border: 2px solid var(--_ink);
+  color: transparent;
+  font-size: calc(#{$size} - 4px);
+  transition: border-radius 0.18s ease;
+
+  ngx-tilesmith-icon {
+    font-size: inherit;
+  }
+
+  [aria-selected='true'] > & {
+    border-color: var(--_primary);
+    border-radius: var(--_radius-mark);
+    background-color: var(--_primary);
+    color: var(--_on-primary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// Field, panel and option list shared by the multi-select (`ms`) and the select lookup (`sl`).
+@mixin select-field($p) {
+  .#{$p}-label {
+    @include label;
+  }
+
+  .#{$p}-group {
+    display: flex;
+    align-items: center;
+    gap: var(--ngx-tilesmith-#{$p}-gap, 4px);
+  }
+
+  .#{$p}-trigger {
+    @include field-box;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: var(--ngx-tilesmith-#{$p}-min-width, min(200px, 100%));
+    // No cap by default: a hard one truncates a long label even when the layout has room.
+    max-width: var(--ngx-tilesmith-#{$p}-max-width, none);
+    height: var(--ngx-tilesmith-#{$p}-height, var(--ngx-tilesmith-field-height, 44px));
+    padding: 0 12px;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    user-select: none;
+    transition: border-radius 0.18s ease;
+
+    &:hover:not([aria-disabled='true']) {
+      border-radius: var(--_radius-field-hover);
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &[aria-disabled='true'] {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  .#{$p}-trigger[aria-invalid='true'] {
+    border-color: var(--_danger);
+  }
+
+  .#{$p}-trigger-open {
+    outline: 2px solid var(--_primary);
+    outline-offset: -2px;
+  }
+
+  .#{$p}-trigger-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$p}-chevron {
+    margin-left: auto;
+    transition: transform 0.18s ease;
+
+    .#{$p}-trigger-open & {
+      transform: rotate(180deg);
+    }
+  }
+
+  .#{$p}-clear {
+    @include icon-button;
+  }
+
+  .#{$p}-search-clear {
+    @include icon-button(28px);
+  }
+
+  .#{$p}-clear:hover:not(:disabled),
+  .#{$p}-search-clear:hover:not(:disabled) {
+    color: var(--_danger);
+  }
+
+  .#{$p}-panel {
+    @include panel;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: var(--ngx-tilesmith-#{$p}-panel-max-height, 340px);
+    overflow: hidden;
+  }
+
+  .#{$p}-search {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 8px 0 12px;
+    border-bottom: 2px solid var(--_field);
+
+    // The field is the row: ring the row, not the bare text area.
+    &:has(.#{$p}-search-input:focus-visible) {
+      border-bottom-color: var(--_primary);
+    }
+  }
+
+  .#{$p}-search-icon {
+    color: var(--_muted);
+  }
+
+  .#{$p}-search-input {
+    @include bare-input;
+    flex: 1;
+    padding: 10px 0;
+  }
+
+  .#{$p}-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    outline: 0;
+  }
+
+  .#{$p}-option {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--ngx-tilesmith-#{$p}-option-min-height, 40px);
+    padding: 8px 12px;
+    line-height: 1.3;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--_field);
+    }
+
+    &[aria-selected='true'] {
+      background-color: var(--_selected);
+      font-weight: 600;
+    }
+  }
+
+  .#{$p}-option-active {
+    outline: 2px solid var(--_primary);
+    outline-offset: -2px;
+  }
+
+  .#{$p}-option-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  // A search that matches nothing must say so rather than leave a bare panel.
+  .#{$p}-empty {
+    margin: 0;
+    padding: 16px 12px;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--_muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .#{$p}-trigger,
+    .#{$p}-chevron {
+      transition: none;
+    }
+  }
+}

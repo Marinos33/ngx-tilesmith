@@ -1,0 +1,165 @@
+<section id="breadcrumb-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Breadcrumb</h1>
+    <p class="section-description">
+      The page-location trail, as a rounded bar with a hairline border and
+      steps that tint on hover. Every step carries its own behaviour — a <code>route</code>, an
+      <code>action</code>, or neither — and the whole trail can be frozen while a page loads.
+    </p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Breadcrumb feature highlights">
+    <li>Router links</li>
+    <li>Action steps</li>
+    <li>Freeze while loading</li>
+    <li>Bordered or flat</li>
+  </ul>
+
+  <div class="demo-card">
+    <h2>Live Demo</h2>
+    <p class="demo-card-description">
+      “This week” is a plain label (<code>clickable: false</code>); “Results” is the current
+      page (<code>active</code>). Turn on <code>disabled</code> to freeze the links.
+    </p>
+
+    <ngx-tilesmith-breadcrumb [items]="items()" [disabled]="loading()" />
+
+    <div class="bc-demo-actions">
+      <button type="button" ngxTilesmithButton="outline" (click)="toggleLoading()">
+        {{ loading() ? 'Unfreeze' : 'Freeze the trail' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <h2>Steps that run an action</h2>
+    <p class="demo-card-description">
+      A step with an <code>action</code> and no <code>route</code> renders as a button. Last action:
+      <strong id="bc-last-action">{{ lastAction() }}</strong>
+    </p>
+
+    <ngx-tilesmith-breadcrumb [items]="withActions()" />
+  </div>
+
+  <div class="demo-card">
+    <h2>Inside a card — <code>bordered="false"</code></h2>
+    <p class="demo-card-description">
+      When the trail sits in a frame that already has a border, drop its own so the two do not
+      double up.
+    </p>
+
+    <div class="bc-demo-card-frame">
+      <ngx-tilesmith-breadcrumb [items]="items()" [bordered]="false" />
+      <div class="bc-demo-card-body">Content of the card.</div>
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <h2>Usage</h2>
+    <div class="code-example">
+      <h3>Basic usage</h3>
+      <pre><code>&lt;ngx-tilesmith-breadcrumb [items]="items" [disabled]="loading()" /&gt;</code></pre>
+    </div>
+
+    <div class="code-example">
+      <h3>Items</h3>
+      <pre><code>const items: TilesmithBreadcrumbItem[] = [
+  &#123; label: 'Deliveries', route: '/deliveries' &#125;,
+  &#123; label: 'This week', clickable: false &#125;,
+  &#123; label: 'Results', active: true &#125;
+];</code></pre>
+    </div>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>API reference</h2>
+    <p>
+      Import <code>TilesmithBreadcrumbComponent</code> from <code>ngx-tilesmith</code> and use the
+      <code>ngx-tilesmith-breadcrumb</code> selector. Items are <code>TilesmithBreadcrumbItem</code> objects:
+      <code>label</code>, <code>route</code>, <code>queryParams</code>, <code>action</code>,
+      <code>disabled</code>, <code>active</code> and <code>clickable</code>.
+    </p>
+
+    <h3>Inputs</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Input</th>
+            <th>Type</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>items</code></td>
+            <td><code>TilesmithBreadcrumbItem[]</code></td>
+            <td>required</td>
+            <td>The steps, in order. The last one is usually <code>active</code>.</td>
+          </tr>
+          <tr>
+            <td><code>disabled</code></td>
+            <td><code>boolean</code></td>
+            <td><code>false</code></td>
+            <td>Freezes every step (no link, no action), e.g. while the page loads.</td>
+          </tr>
+          <tr>
+            <td><code>bordered</code></td>
+            <td><code>boolean</code></td>
+            <td><code>true</code></td>
+            <td>Draws the bar's own border and rounded corners. Turn it off inside a framed card.</td>
+          </tr>
+          <tr>
+            <td><code>ariaLabel</code></td>
+            <td><code>string</code></td>
+            <td><code>'Breadcrumb'</code></td>
+            <td>Accessible name of the navigation landmark.</td>
+          </tr>
+          <tr>
+            <td><code>collapseOnMobile</code></td>
+            <td><code>boolean</code></td>
+            <td><code>true</code></td>
+            <td>On a small screen, a trail of more than three steps keeps its ends and folds the others into a menu.</td>
+          </tr>
+          <tr>
+            <td><code>moreLabel</code></td>
+            <td><code>string</code></td>
+            <td><code>'Show hidden steps'</code></td>
+            <td>Accessible name of the button that opens that menu.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Styling</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>CSS custom property</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>--ngx-tilesmith-breadcrumb-radius</code></td>
+            <td><code>8px</code></td>
+            <td>Corner radius of the bar (when <code>bordered</code>).</td>
+          </tr>
+          <tr>
+            <td><code>--ngx-tilesmith-breadcrumb-padding</code></td>
+            <td><code>8px 16px</code></td>
+            <td>Padding of the bar.</td>
+          </tr>
+          <tr>
+            <td><code>--ngx-tilesmith-breadcrumb-font-size</code></td>
+            <td><code>13px</code></td>
+            <td>Font size of the steps.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

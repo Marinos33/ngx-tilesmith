@@ -1,0 +1,280 @@
+<div class="tb-container">
+  @if (title() || headerTemplate()) {
+    <div class="tb-header">
+      @if (headerTemplate()) {
+        <ng-container *ngTemplateOutlet="headerTemplate()"></ng-container>
+      } @else {
+        <span>{{ title() }}</span>
+      }
+    </div>
+  }
+
+  <div class="tb-lists">
+    <!-- Source column -->
+    <div class="tb-column">
+      <div class="tb-column-header">
+        <span class="tb-column-title">{{ sourceLabel() }}</span>
+        <span class="tb-column-count" aria-live="polite">{{ sourceCountLabel() }}</span>
+      </div>
+
+      @if (enableSearch()) {
+        <div class="tb-search-row">
+          <div class="tb-search-field">
+            <ngx-tilesmith-icon class="tb-search-icon" name="search" />
+            <input
+              #sourceSearch
+              type="text"
+              autocomplete="off"
+              [placeholder]="searchPlaceholder()"
+              [value]="sourceSearchTerm()"
+              (input)="onSourceSearch($event)"
+              [disabled]="disabled()"
+              [attr.aria-label]="searchPlaceholder()"
+            />
+            @if (sourceSearchTerm()) {
+              <button
+                type="button"
+                class="tb-search-clear"
+                [attr.aria-label]="clearSearchLabel()"
+                (click)="clearSourceSearch(); sourceSearch.focus()"
+              >
+                <ngx-tilesmith-icon name="close" />
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="tb-list-area">
+        <div
+          ngListbox
+          class="tb-list"
+          [multi]="multiSelect()"
+          selectionMode="explicit"
+          [disabled]="disabled()"
+          [attr.aria-label]="sourceLabel()"
+          [value]="sourceListed()"
+          (valueChange)="onListChange($event, sourceSelected, sourceListed())"
+          [style.height]="height() || null"
+          cdkDropList
+          [id]="sourceListId"
+          [cdkDropListData]="filteredSourceItems()"
+          [cdkDropListConnectedTo]="[targetListId]"
+          (cdkDropListDropped)="onDrop($event)"
+          [cdkDropListDisabled]="disabled() || !enableDragAndDrop()"
+        >
+          @for (item of filteredSourceItems(); track trackByFn($index, item)) {
+            <!-- The preview stays in the list, where the theme variables still reach it. -->
+            <div
+              ngOption
+              #option="ngOption"
+              class="tb-option"
+              [class.tb-option-active]="option.active()"
+              [value]="item"
+              [label]="item.name"
+              [disabled]="disabled() || !!item.disabled"
+              cdkDrag
+              cdkDragPreviewContainer="parent"
+              [cdkDragStartDelay]="dragStartDelay"
+              [cdkDragDisabled]="disabled() || !enableDragAndDrop() || !!item.disabled"
+              (dblclick)="transferItem(item, 'source')"
+            >
+              @if (multiSelect()) {
+                <span class="tb-mark" aria-hidden="true"><ngx-tilesmith-icon name="check" /></span>
+              }
+              <span class="tb-option-label">
+                @if (itemTemplate()) {
+                  <ng-container *ngTemplateOutlet="itemTemplate(); context: { $implicit: item }"></ng-container>
+                } @else {
+                  {{ item.name }}
+                }
+              </span>
+            </div>
+          }
+        </div>
+        @if (filteredSourceItems().length === 0) {
+          <ngx-tilesmith-empty-state class="tb-empty" icon="inbox" [title]="noAvailableItems()" [compact]="true" />
+        }
+      </div>
+    </div>
+
+    <!-- Transfer rail: every control here says which way it moves items. -->
+    @if (showRail()) {
+      <div class="tb-rail" role="group" [attr.aria-label]="addSelectedLabel() + ' / ' + removeSelectedLabel()">
+        <!-- Grouped by direction, so the two rightward controls read as a pair. -->
+        <div class="tb-rail-group">
+          @if (showMoveButtons()) {
+            <button
+              ngxTilesmithButton="icon"
+              type="button"
+              class="tb-rail-button is-primary"
+              [disabled]="!canAddSelected()"
+              (click)="addSelected()"
+              [ngxTilesmithTooltip]="addSelectedLabel()"
+              [attr.aria-label]="addSelectedLabel()"
+            >
+              <ngx-tilesmith-icon name="chevron_right" />
+            </button>
+          }
+          @if (showAddAll()) {
+            <button
+              ngxTilesmithButton="icon"
+              type="button"
+              class="tb-rail-button"
+              [disabled]="!canAddAll()"
+              (click)="addAllItems()"
+              [ngxTilesmithTooltip]="addAllLabel()"
+              [attr.aria-label]="addAllLabel()"
+            >
+              <ngx-tilesmith-icon name="keyboard_double_arrow_right" />
+            </button>
+          }
+        </div>
+
+        <div class="tb-rail-group">
+          @if (showRemoveAll()) {
+            <button
+              ngxTilesmithButton="icon"
+              type="button"
+              class="tb-rail-button"
+              [disabled]="!canRemoveAll()"
+              (click)="removeAllItems()"
+              [ngxTilesmithTooltip]="removeAllLabel()"
+              [attr.aria-label]="removeAllLabel()"
+            >
+              <ngx-tilesmith-icon name="keyboard_double_arrow_left" />
+            </button>
+          }
+          @if (showMoveButtons()) {
+            <button
+              ngxTilesmithButton="icon"
+              type="button"
+              class="tb-rail-button is-primary"
+              [disabled]="!canRemoveSelected()"
+              (click)="removeSelected()"
+              [ngxTilesmithTooltip]="removeSelectedLabel()"
+              [attr.aria-label]="removeSelectedLabel()"
+            >
+              <ngx-tilesmith-icon name="chevron_left" />
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Target column -->
+    <div class="tb-column">
+      <div class="tb-column-header">
+        <span class="tb-column-title">{{ targetLabel() }}</span>
+        <span class="tb-column-count" aria-live="polite">{{ targetCountLabel() }}</span>
+
+        @if (enableReordering()) {
+          <div class="tb-reorder">
+            <button
+              ngxTilesmithButton="icon"
+              type="button"
+              class="tb-reorder-button"
+              [disabled]="!canRemoveSelected()"
+              (click)="moveSelectedUp()"
+              [ngxTilesmithTooltip]="moveUpLabel()"
+              [attr.aria-label]="moveUpLabel()"
+            >
+              <ngx-tilesmith-icon name="keyboard_arrow_up" />
+            </button>
+            <button
+              ngxTilesmithButton="icon"
+              type="button"
+              class="tb-reorder-button"
+              [disabled]="!canRemoveSelected()"
+              (click)="moveSelectedDown()"
+              [ngxTilesmithTooltip]="moveDownLabel()"
+              [attr.aria-label]="moveDownLabel()"
+            >
+              <ngx-tilesmith-icon name="keyboard_arrow_down" />
+            </button>
+          </div>
+        }
+      </div>
+
+      @if (enableSearch()) {
+        <div class="tb-search-row">
+          <div class="tb-search-field">
+            <ngx-tilesmith-icon class="tb-search-icon" name="search" />
+            <input
+              #targetSearch
+              type="text"
+              autocomplete="off"
+              [placeholder]="searchPlaceholder()"
+              [value]="targetSearchTerm()"
+              (input)="onTargetSearch($event)"
+              [disabled]="disabled()"
+              [attr.aria-label]="searchPlaceholder()"
+            />
+            @if (targetSearchTerm()) {
+              <button
+                type="button"
+                class="tb-search-clear"
+                [attr.aria-label]="clearSearchLabel()"
+                (click)="clearTargetSearch(); targetSearch.focus()"
+              >
+                <ngx-tilesmith-icon name="close" />
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="tb-list-area">
+        <div
+          ngListbox
+          class="tb-list"
+          [multi]="multiSelect()"
+          selectionMode="explicit"
+          [disabled]="disabled()"
+          [attr.aria-label]="targetLabel()"
+          [value]="targetListed()"
+          (valueChange)="onListChange($event, targetSelected, targetListed())"
+          [style.height]="height() || null"
+          cdkDropList
+          [id]="targetListId"
+          [cdkDropListData]="filteredTargetItems()"
+          [cdkDropListConnectedTo]="[sourceListId]"
+          (cdkDropListDropped)="onDrop($event)"
+          [cdkDropListDisabled]="disabled() || !enableDragAndDrop()"
+        >
+          @for (item of filteredTargetItems(); track trackByFn($index, item)) {
+            <!-- The preview stays in the list, where the theme variables still reach it. -->
+            <div
+              ngOption
+              #option="ngOption"
+              class="tb-option"
+              [class.tb-option-active]="option.active()"
+              [value]="item"
+              [label]="item.name"
+              [disabled]="disabled() || !!item.disabled"
+              cdkDrag
+              cdkDragPreviewContainer="parent"
+              [cdkDragStartDelay]="dragStartDelay"
+              [cdkDragDisabled]="disabled() || !enableDragAndDrop() || !!item.disabled"
+              (dblclick)="transferItem(item, 'target')"
+            >
+              @if (multiSelect()) {
+                <span class="tb-mark" aria-hidden="true"><ngx-tilesmith-icon name="check" /></span>
+              }
+              <span class="tb-option-label">
+                @if (itemTemplate()) {
+                  <ng-container *ngTemplateOutlet="itemTemplate(); context: { $implicit: item }"></ng-container>
+                } @else {
+                  {{ item.name }}
+                }
+              </span>
+            </div>
+          }
+        </div>
+        @if (filteredTargetItems().length === 0) {
+          <ngx-tilesmith-empty-state class="tb-empty" icon="inbox" [title]="noSelectedItems()" [compact]="true" />
+        }
+      </div>
+    </div>
+  </div>
+</div>

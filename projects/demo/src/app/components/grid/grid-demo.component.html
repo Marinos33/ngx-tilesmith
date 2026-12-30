@@ -1,0 +1,900 @@
+<section id="grid-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Grid</h1>
+    <p class="section-description">
+      Search, filtering, date range, sorting, column resize/reorder, row actions, selection and
+      pagination, with a non-blocking progress indicator while data loads.
+    </p>
+  </div>
+
+  <ul class="feature-highlights" aria-label="Grid feature highlights">
+    <li>Searchable filter</li>
+    <li>Column resize &amp; reorder, also from the keyboard</li>
+    <li>Row selection &amp; actions</li>
+    <li>Date range filter</li>
+    <li>Server-side ready</li>
+    <li>Horizontal scroll</li>
+    <li>Cards on a phone</li>
+  </ul>
+
+  <p class="ngx-tilesmith-last-event">Last event: <code>{{ lastEvent() }}</code></p>
+
+  <div class="ngx-tilesmith-grid-demo-container">
+    <ngx-tilesmith-grid
+      [data]="invoices()"
+      [totalItemsCount]="totalInvoices()"
+      [columns]="columns"
+      [actions]="actions"
+      [filterOptions]="filterOptions"
+      [isLoading]="isLoading()"
+      title="Invoices"
+      [showSearchBar]="true"
+      [showFilter]="true"
+      [showDateRangeFilter]="true"
+      [showAddButton]="true"
+      [showRefreshButton]="true"
+      [showSelectionColumn]="true"
+      [maxActionButtons]="2"
+      [labels]="{ searchPlaceholder: 'Search invoices…' }"
+      (searchChange)="onSearch($event)"
+      (filterChange)="onFilter($event)"
+      (sortChange)="onSort($event)"
+      (dateRangeChange)="onDateRange($event)"
+      (refresh)="onRefresh($event)"
+      (rowClick)="onRowClick($event)"
+      (add)="onAdd()"
+    >
+      <!-- Custom rendering for one column: the grid draws this instead of the
+           plain text from that column's cell() function. -->
+      <ng-template
+        ngxTilesmithCellDef="status"
+        [ngxTilesmithCellDefFor]="invoices()"
+        let-row
+        let-value="value"
+      >
+        <ngx-tilesmith-status class="grid-demo-status" [fill]="statuses[row.status].fill" [tone]="statuses[row.status].tone">
+          {{ value }}
+        </ngx-tilesmith-status>
+      </ng-template>
+    </ngx-tilesmith-grid>
+  </div>
+
+  <div class="demo-card">
+    <h2>Many columns — horizontal scroll</h2>
+    <p class="demo-card-description">
+      Twelve columns at the default <code>columnMinWidth</code> of 120px need 1440px, more than
+      this container has. The table keeps every column readable and scrolls sideways instead of
+      squeezing them; narrow the window and the first grid above does the same.
+    </p>
+
+    <div class="ngx-tilesmith-grid-demo-container">
+      <ngx-tilesmith-grid
+        [data]="invoices()"
+        [totalItemsCount]="totalInvoices()"
+        [columns]="wideColumns"
+        title="Invoices — wide"
+        [showRefreshButton]="false"
+      />
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <h2>Infinite scroll — <code>hasNext</code> / <code>scrollReachedBottom</code></h2>
+    <p class="demo-card-description">
+      Scroll to the bottom: each time <code>scrollReachedBottom</code> fires, 20 more rows are
+      appended until 100. Loaded: <strong id="infinite-count">{{ infiniteRows().length }}</strong>
+      · events: <strong id="infinite-events">{{ infiniteEvents() }}</strong>.
+    </p>
+
+    <div class="ngx-tilesmith-grid-demo-container">
+      <ngx-tilesmith-grid
+        [data]="infiniteRows()"
+        [totalItemsCount]="infiniteRows().length"
+        [columns]="columns"
+        title="Invoices — infinite"
+        [showRefreshButton]="false"
+        [hasNext]="infiniteRows().length < 100"
+        (scrollReachedBottom)="loadMore()"
+      />
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <h2>Expandable rows — <code>ngxTilesmithDetailDef</code></h2>
+    <p class="demo-card-description">
+      Project an <code>&lt;ng-template ngxTilesmithDetailDef&gt;</code> and every row gets an expand button;
+      the template renders in a full-width row under the row you open. Several rows can be open at
+      once, and they all close when <code>data</code> changes.
+    </p>
+
+    <div class="ngx-tilesmith-grid-demo-container">
+      <ngx-tilesmith-grid
+        [data]="invoices()"
+        [totalItemsCount]="totalInvoices()"
+        [columns]="columns"
+        title="Invoices — expandable"
+        [showRefreshButton]="false"
+        [detailLabel]="detailLabel"
+      >
+        <ng-template ngxTilesmithDetailDef [ngxTilesmithDetailDefFor]="invoices()" let-row>
+          <strong>{{ row.client }}</strong> — {{ row.email }}
+        </ng-template>
+      </ngx-tilesmith-grid>
+    </div>
+  </div>
+
+  <div class="demo-card">
+    <h2>Filter panel — <code>ngxTilesmithGridFilters</code></h2>
+    <p class="demo-card-description">
+      Project an <code>&lt;ngx-tilesmith-filter-panel ngxTilesmithGridFilters&gt;</code> and it lands at the end of the
+      grid's filter bar. The page declares the filters and does the filtering; the grid and the panel
+      know nothing about the data. Showing {{ filteredInvoices().length }} of {{ invoices().length }} invoices.
+    </p>
+
+    <div class="ngx-tilesmith-grid-demo-container">
+      <ngx-tilesmith-grid
+        [data]="filteredInvoices()"
+        [totalItemsCount]="filteredInvoices().length"
+        [columns]="columns"
+        title="Invoices — filter panel"
+        [showRefreshButton]="false"
+      >
+        <ngx-tilesmith-filter-panel ngxTilesmithGridFilters [values]="filterValues()" (applied)="filterValues.set($event)">
+          <ngx-tilesmith-filter-def key="client" label="Client" [main]="true" [options]="clientChoices" />
+          <ngx-tilesmith-filter-def key="status" label="Status" [main]="true" [options]="statusChoices" />
+        </ngx-tilesmith-filter-panel>
+      </ngx-tilesmith-grid>
+    </div>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>API Reference</h2>
+    <p>
+      Import <code>TilesmithGridComponent</code> from <code>ngx-tilesmith</code> and use the
+      <code>ngx-tilesmith-grid</code> selector.
+    </p>
+
+    <h3>Inputs</h3>
+    <table class="api-table">
+      <thead>
+        <tr>
+          <th>Property</th>
+          <th>Type</th>
+          <th>Default</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>showSearchBar</code></td>
+          <td><code>boolean</code></td>
+          <td><code>false</code></td>
+          <td>Whether to show the search bar</td>
+        </tr>
+        <tr>
+          <td><code>showFilter</code></td>
+          <td><code>boolean</code></td>
+          <td><code>false</code></td>
+          <td>Whether to show the filter dropdown</td>
+        </tr>
+        <tr>
+          <td><code>showFilterSearch</code></td>
+          <td><code>boolean</code></td>
+          <td><code>true</code></td>
+          <td>Whether to show a search box inside the filter dropdown</td>
+        </tr>
+        <tr>
+          <td><code>showDateRangeFilter</code></td>
+          <td><code>boolean</code></td>
+          <td><code>false</code></td>
+          <td>Whether to show the date range filter</td>
+        </tr>
+        <tr>
+          <td><code>showAddButton</code></td>
+          <td><code>boolean</code></td>
+          <td><code>false</code></td>
+          <td>Whether to show the add button</td>
+        </tr>
+        <tr>
+          <td><code>showRefreshButton</code></td>
+          <td><code>boolean</code></td>
+          <td><code>true</code></td>
+          <td>Whether to show the refresh button</td>
+        </tr>
+        <tr>
+          <td><code>showPaginator</code></td>
+          <td><code>boolean</code></td>
+          <td><code>true</code></td>
+          <td>Show the pagination under the table. Without it, <code>data</code> is everything there is to see.</td>
+        </tr>
+        <tr>
+          <td><code>showRemoveButton</code></td>
+          <td><code>boolean</code></td>
+          <td><code>false</code></td>
+          <td>Whether to show the remove button</td>
+        </tr>
+        <tr>
+          <td><code>showSelectionColumn</code></td>
+          <td><code>boolean</code></td>
+          <td><code>false</code></td>
+          <td>Whether to show the row selection column</td>
+        </tr>
+        <tr>
+          <td><code>enableColumnResizing</code></td>
+          <td><code>boolean</code></td>
+          <td><code>true</code></td>
+          <td>Whether to enable column resizing</td>
+        </tr>
+        <tr>
+          <td><code>data</code></td>
+          <td><code>T[]</code></td>
+          <td>required</td>
+          <td>Array of data items to display</td>
+        </tr>
+        <tr>
+          <td><code>isLoading</code></td>
+          <td><code>boolean</code></td>
+          <td><code>false</code></td>
+          <td>Whether the grid is in a loading state (shows the top progress bar)</td>
+        </tr>
+        <tr>
+          <td><code>totalItemsCount</code></td>
+          <td><code>number</code></td>
+          <td>required</td>
+          <td>Total number of items for pagination</td>
+        </tr>
+        <tr>
+          <td><code>columns</code></td>
+          <td><code>TilesmithColumnDefinition&lt;T&gt;[]</code></td>
+          <td>required</td>
+          <td>Column definitions for the grid</td>
+        </tr>
+        <tr>
+          <td><code>actions</code></td>
+          <td><code>TilesmithActionDefinition&lt;T&gt;[]</code></td>
+          <td><code>[]</code></td>
+          <td>Action definitions for row actions</td>
+        </tr>
+        <tr>
+          <td><code>filterOptions</code></td>
+          <td><code>TilesmithFilterOption[]</code></td>
+          <td><code>[]</code></td>
+          <td>Options for the filter dropdown</td>
+        </tr>
+        <tr>
+          <td><code>pageSizeOptions</code></td>
+          <td><code>number[]</code></td>
+          <td><code>[10, 25, 50, 100]</code></td>
+          <td>Available page size options</td>
+        </tr>
+        <tr>
+          <td><code>defaultPageSize</code></td>
+          <td><code>number</code></td>
+          <td><code>25</code></td>
+          <td>Default page size</td>
+        </tr>
+        <tr>
+          <td><code>defaultSortColumn</code></td>
+          <td><code>string</code></td>
+          <td><code>''</code></td>
+          <td>Default sort column</td>
+        </tr>
+        <tr>
+          <td><code>defaultSortDirection</code></td>
+          <td><code>'asc' | 'desc'</code></td>
+          <td><code>'asc'</code></td>
+          <td>Default sort direction</td>
+        </tr>
+        <tr>
+          <td><code>defaultFilterOption</code></td>
+          <td><code>TilesmithFilterOption | null</code></td>
+          <td><code>null</code></td>
+          <td>Default selected filter option</td>
+        </tr>
+        <tr>
+          <td><code>noDataText</code></td>
+          <td><code>string</code></td>
+          <td><code>'No data available'</code></td>
+          <td>Text to show when no data is available</td>
+        </tr>
+        <tr>
+          <td><code>noDataIcon</code></td>
+          <td><code>string</code></td>
+          <td><code>'inbox'</code></td>
+          <td>Icon for the empty state. Pass <code>''</code> for none</td>
+        </tr>
+        <tr>
+          <td><code>noDataMessage</code></td>
+          <td><code>string</code></td>
+          <td><code>''</code></td>
+          <td>One sentence under the empty-state heading — why it is empty, what would change that</td>
+        </tr>
+        <tr>
+          <td><code>noDataActionLabel</code></td>
+          <td><code>string</code></td>
+          <td><code>''</code></td>
+          <td>Renders an action button in the empty state when set</td>
+        </tr>
+        <tr>
+          <td><code>dateRangePresets</code></td>
+          <td><code>TilesmithDateRangePreset[]</code></td>
+          <td><code>TILESMITH_DEFAULT_DATE_PRESETS</code></td>
+          <td>Quick ranges for the date filter. Empty hides the menu</td>
+        </tr>
+        <tr>
+          <td><code>title</code></td>
+          <td><code>string</code></td>
+          <td><code>''</code></td>
+          <td>Title for the grid</td>
+        </tr>
+        <tr>
+          <td><code>headingLevel</code></td>
+          <td><code>number</code></td>
+          <td><code>2</code></td>
+          <td>Level of the title in the outline of the page</td>
+        </tr>
+        <tr>
+          <td><code>actionsColumnWidth</code></td>
+          <td><code>string</code></td>
+          <td><code>'auto'</code></td>
+          <td>Width of the actions column</td>
+        </tr>
+        <tr>
+          <td><code>actionsColumnAlign</code></td>
+          <td><code>TilesmithColumnAlignment</code></td>
+          <td><code>'center'</code></td>
+          <td>Alignment of the actions column</td>
+        </tr>
+        <tr>
+          <td><code>dateRangeLabel</code></td>
+          <td><code>string</code></td>
+          <td><code>'Date Range'</code></td>
+          <td>Label for the date range filter</td>
+        </tr>
+        <tr>
+          <td><code>defaultStartDate</code></td>
+          <td><code>Date | null</code></td>
+          <td><code>null</code></td>
+          <td>Default start date for date range filter</td>
+        </tr>
+        <tr>
+          <td><code>defaultEndDate</code></td>
+          <td><code>Date | null</code></td>
+          <td><code>null</code></td>
+          <td>Default end date for date range filter</td>
+        </tr>
+        <tr>
+          <td><code>labels</code></td>
+          <td><code>TilesmithGridLabels</code></td>
+          <td><code>{{ '{' }}{{ '}' }}</code></td>
+          <td>Custom labels for UI elements (search placeholder, tooltips, etc.)</td>
+        </tr>
+        <tr>
+          <td><code>emptyValuePlaceholder</code></td>
+          <td><code>string</code></td>
+          <td><code>'/'</code></td>
+          <td>Placeholder for empty cell values</td>
+        </tr>
+        <tr>
+          <td><code>stickyHeader</code></td>
+          <td><code>boolean</code></td>
+          <td><code>true</code></td>
+          <td>Whether to enable sticky header</td>
+        </tr>
+        <tr>
+          <td><code>maxActionButtons</code></td>
+          <td><code>number</code></td>
+          <td><code>4</code></td>
+          <td>Maximum number of action buttons before collapsing to menu</td>
+        </tr>
+        <tr>
+          <td><code>columnMinWidth</code></td>
+          <td><code>number</code></td>
+          <td><code>120</code></td>
+          <td>
+            Floor width in pixels for a column with no
+            <code>width</code> of its own (or an <code>auto</code> one). The table's minimum width
+            is the sum of those floors, so many columns — or a narrow window — make the table
+            scroll horizontally instead of squeezing every column. A <code>%</code> width counts as
+            nothing, so a fluid layout keeps fitting its container. Drag-resize keeps its own
+            50px lower bound, below this floor.
+          </td>
+        </tr>
+        <tr>
+          <td><code>hasNext</code></td>
+          <td><code>boolean</code></td>
+          <td><code>false</code></td>
+          <td>More rows can be loaded. While true, scrolling within 150px of the bottom emits <code>scrollReachedBottom</code> (infinite scroll), and so does a page too short to fill the grid; while <code>isLoading</code> is true the emit is held back. The grid needs a bounded height.</td>
+        </tr>
+        <tr>
+          <td><code>rowId</code></td>
+          <td><code>(row: T) =&gt; unknown</code></td>
+          <td>—</td>
+          <td>What identifies a row, e.g. <code>(row) =&gt; row.id</code>. With it, the selection is kept from one page to the next and follows a row that was fetched again; after deleting selected rows, call <code>clearSelection()</code>. Without it, a row that leaves <code>data</code> is no longer selected.</td>
+        </tr>
+        <tr>
+          <td><code>rowLabel</code></td>
+          <td><code>(row: T) =&gt; string</code></td>
+          <td><code>undefined</code></td>
+          <td>What names a row, added to the accessible name of its checkbox and buttons. By default, the text of the card title column, or of the first one.</td>
+        </tr>
+        <tr>
+          <td><code>detailLabel</code></td>
+          <td><code>(row: T) =&gt; string</code></td>
+          <td><code>undefined</code></td>
+          <td>Accessible name of a row's expand button (only with an <code>ngxTilesmithDetailDef</code> template). Falls back to <code>labels.toggleDetailsLabel</code> ("Toggle details") and the row's name.</td>
+        </tr>
+        <tr>
+          <td><code>mobileLayout</code></td>
+          <td><code>'cards' | 'table'</code></td>
+          <td><code>'cards'</code></td>
+          <td>
+            What replaces the table under 600px: one card per row, with the filters folded behind a button and a sort
+            list, or the same table scrolled sideways. The <code>card</code> of each column says where it goes.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Outputs</h3>
+    <table class="api-table">
+      <thead>
+        <tr>
+          <th>Property</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>add</code></td>
+          <td><code>EventEmitter&lt;void&gt;</code></td>
+          <td>Emitted when the add button is clicked</td>
+        </tr>
+        <tr>
+          <td><code>refresh</code></td>
+          <td><code>EventEmitter&lt;TilesmithPageChangeEvent&gt;</code></td>
+          <td>Emitted when the refresh button is clicked</td>
+        </tr>
+        <tr>
+          <td><code>pageChange</code></td>
+          <td><code>EventEmitter&lt;TilesmithPageChangeEvent&gt;</code></td>
+          <td>Emitted when the page changes</td>
+        </tr>
+        <tr>
+          <td><code>sortChange</code></td>
+          <td><code>EventEmitter&lt;TilesmithSortChangeEvent&gt;</code></td>
+          <td>Emitted when sort changes</td>
+        </tr>
+        <tr>
+          <td><code>filterChange</code></td>
+          <td><code>EventEmitter&lt;string&gt;</code></td>
+          <td>Emitted when the filter changes</td>
+        </tr>
+        <tr>
+          <td><code>searchChange</code></td>
+          <td><code>EventEmitter&lt;string&gt;</code></td>
+          <td>Emitted when the search term changes (debounced 300ms)</td>
+        </tr>
+        <tr>
+          <td><code>dateRangeChange</code></td>
+          <td><code>EventEmitter&lt;TilesmithDateRangeChangeEvent&gt;</code></td>
+          <td>Emitted when the date range changes</td>
+        </tr>
+        <tr>
+          <td><code>noDataAction</code></td>
+          <td><code>EventEmitter&lt;void&gt;</code></td>
+          <td>Emitted when the empty state's action button is pressed</td>
+        </tr>
+        <tr>
+          <td><code>remove</code></td>
+          <td><code>EventEmitter&lt;void&gt;</code></td>
+          <td>Emitted when the remove button is clicked</td>
+        </tr>
+        <tr>
+          <td><code>selectionChange</code></td>
+          <td><code>EventEmitter&lt;T[]&gt;</code></td>
+          <td>Emitted when row selection changes</td>
+        </tr>
+        <tr>
+          <td><code>rowClick</code></td>
+          <td><code>EventEmitter&lt;T&gt;</code></td>
+          <td>Emitted when a row is clicked (ignored on checkbox/action-button clicks)</td>
+        </tr>
+        <tr>
+          <td><code>columnReorder</code></td>
+          <td><code>EventEmitter&lt;TilesmithColumnDefinition&lt;T&gt;[]&gt;</code></td>
+          <td>Emitted when columns are reordered, resized, or reset</td>
+        </tr>
+        <tr>
+          <td><code>scrollReachedBottom</code></td>
+          <td><code>void</code></td>
+          <td>The table was scrolled near its bottom while <code>hasNext</code> is true. A reach during <code>isLoading</code> is emitted once, without a new scroll, when the load ends and the table is still at its bottom. Append the next rows to <code>data</code>, in the same turn as <code>isLoading</code> goes back to false.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Public methods</h3>
+    <table class="api-table">
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>updateData(data: T[])</code></td>
+          <td>Replaces the grid's data without going through the <code>data</code> input</td>
+        </tr>
+        <tr>
+          <td><code>resetPaginator()</code></td>
+          <td>Resets the paginator to the first page</td>
+        </tr>
+        <tr>
+          <td><code>clearSelection()</code></td>
+          <td>Clears the current row selection</td>
+        </tr>
+        <tr>
+          <td><code>getSelectedRows(): T[]</code></td>
+          <td>Returns the currently selected rows</td>
+        </tr>
+        <tr>
+          <td><code>resetColumnOrder()</code></td>
+          <td>Restores columns to their original order (keeps custom widths)</td>
+        </tr>
+        <tr>
+          <td><code>resetColumnWidths()</code></td>
+          <td>
+            Clears custom column widths back to auto (keeps custom order). Every column then counts
+            as <code>columnMinWidth</code>, so on a grid whose columns declared narrower widths this
+            can introduce a horizontal scrollbar rather than remove one
+          </td>
+        </tr>
+        <tr>
+          <td><code>resetColumns()</code></td>
+          <td>
+            Resets both order and widths in one call — this is what
+            powers the toolbar's "reset columns" button, which only appears once
+            <code>columnsAreCustomized()</code> is true
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Interfaces &amp; types</h3>
+    <p>
+      All of these are exported from <code>ngx-tilesmith</code>.
+    </p>
+
+    <div class="code-example">
+      <h3>Columns</h3>
+      <pre><code>interface TilesmithColumnDefinition&lt;T&gt; &#123;
+  columnDef: string;             // unique key; also the `active` value in sortChange
+  header: string;                // column heading
+  cell: (row: T) =&gt; string;      // the displayed text — format numbers and dates here
+  sortable?: boolean;            // adds the sort header
+  type?: TilesmithColumnType;         // 'text' | 'date' | 'number' | 'custom'
+  width?: string;                // any CSS length, e.g. '110px'
+  align?: TilesmithColumnAlignment;   // 'left' | 'center' | 'right'
+  card?: TilesmithColumnCardSlot;     // place in the card on a phone: 'title' | 'subtitle' | 'end' | 'detail' | 'hidden'
+&#125;</code></pre>
+    </div>
+
+    <div class="code-example">
+      <h3>Row actions</h3>
+      <pre><code>interface TilesmithActionDefinition&lt;T&gt; &#123;
+  icon: string | ((row: T) =&gt; string);   // icon name, per row if you pass a function
+  label: string | ((row: T) =&gt; string);  // tooltip and accessible name
+  action: (row: T) =&gt; void;
+  id?: string;
+  color?: string | ((row: T) =&gt; string);  // 'primary', 'accent', 'warn' or a CSS colour
+  showCondition?: (row: T) =&gt; boolean;   // hide the action for rows it does not apply to
+  forceStandalone?: boolean;             // keep it a button even past `maxActionButtons`
+&#125;</code></pre>
+    </div>
+
+    <div class="code-example">
+      <h3>Filter options and event payloads</h3>
+      <pre><code>interface TilesmithFilterOption &#123; value: unknown; label: string; &#125;
+
+interface TilesmithPageChangeEvent &#123; pageIndex: number; pageSize: number; &#125;
+interface TilesmithSortChangeEvent &#123; active: string; direction: 'asc' | 'desc' | ''; &#125;
+interface TilesmithDateRangeChangeEvent &#123; startDate: Date | null; endDate: Date | null; &#125;</code></pre>
+    </div>
+
+    <div class="code-example">
+      <h3>Labels — every string the grid renders</h3>
+      <pre><code>interface TilesmithGridLabels &#123;
+  searchPlaceholder?: string;
+  filterLabel?: string;               // label of the filter dropdown
+  filterSearchPlaceholder?: string;   // search box inside the filter dropdown
+  filterNoResultsText?: string;       // when the filter search matches nothing
+  refreshTooltip?: string;
+  addTooltip?: string;
+  deleteTooltip?: string;
+  clearDateTooltip?: string;
+  moreActionsTooltip?: string;
+  actionsColumnHeader?: string;
+  startDatePlaceholder?: string;
+  endDatePlaceholder?: string;
+  selectAllAriaLabel?: string;
+  selectRowAriaLabel?: string;
+  resizeColumnTitle?: string;
+  filterNoneText?: string;            // the filter dropdown with nothing selected
+  tableScrollRegionLabel?: string;
+  toggleDetailsLabel?: string;
+  loadingLabel?: string;
+  itemsPerPageLabel?: string;
+  rangeLabel?: string;                // '&#123;start&#125; – &#123;end&#125; of &#123;total&#125;'
+  firstPageLabel?: string;
+  previousPageLabel?: string;
+  nextPageLabel?: string;
+  lastPageLabel?: string;
+  clearSearchLabel?: string;
+  resetColumnsTooltip?: string;
+  columnMovedText?: string;           // read out after a move, with &#123;column&#125;, &#123;position&#125; and &#123;total&#125;
+  columnResizedText?: string;         // read out after a resize, with &#123;column&#125; and &#123;width&#125;
+  filtersToggleLabel?: string;        // the button that shows the filters on a phone
+  sortLabel?: string;                 // the sort list on a phone
+  sortNoneText?: string;
+  sortAscendingText?: string;         // with &#123;column&#125;
+  sortDescendingText?: string;
+  dateRangeLabels?: TilesmithDateRangeLabels;
+&#125;</code></pre>
+    </div>
+
+    <h3>Full example</h3>
+    <p>
+      The grid is presentational: it renders what you give it and tells you what the user did. It
+      does not search, sort, filter or paginate the data itself — every one of those is an output
+      you answer by handing back a new <code>data</code> array. That is what makes it work
+      unchanged against a server-side API.
+    </p>
+
+    <div class="code-example">
+      <h3>Component</h3>
+      <pre><code>import &#123; Component, signal &#125; from '@angular/core';
+import &#123;
+  TilesmithGridComponent,
+  TilesmithColumnDefinition,
+  TilesmithActionDefinition,
+  TilesmithFilterOption,
+  TilesmithSortChangeEvent,
+  TilesmithPageChangeEvent,
+&#125; from 'ngx-tilesmith';
+
+interface Invoice &#123;
+  id: string; client: string; amount: number; issuedAt: Date; status: string;
+&#125;
+
+&#64;Component(&#123;
+  selector: 'app-invoices',
+  imports: [TilesmithGridComponent],
+  templateUrl: './invoices.component.html',
+&#125;)
+export class InvoicesComponent &#123;
+  readonly rows = signal&lt;Invoice[]&gt;([]);
+  readonly total = signal(0);        // total on the server, not rows.length
+  readonly isLoading = signal(false);
+
+  // `cell` returns a string, so formatting lives here.
+  readonly columns: TilesmithColumnDefinition&lt;Invoice&gt;[] = [
+    &#123; columnDef: 'id', header: 'Invoice', cell: r =&gt; r.id, sortable: true, width: '110px' &#125;,
+    &#123; columnDef: 'client', header: 'Client', cell: r =&gt; r.client, sortable: true &#125;,
+    &#123; columnDef: 'amount', header: 'Amount', type: 'number', align: 'right',
+      cell: r =&gt; r.amount.toLocaleString('en-US', &#123; style: 'currency', currency: 'EUR' &#125;) &#125;,
+    &#123; columnDef: 'issuedAt', header: 'Issued', type: 'date', sortable: true,
+      cell: r =&gt; r.issuedAt.toLocaleDateString() &#125;,
+  ];
+
+  readonly actions: TilesmithActionDefinition&lt;Invoice&gt;[] = [
+    &#123; icon: 'visibility', label: 'View', action: r =&gt; this.open(r) &#125;,
+    &#123; icon: 'download', label: 'PDF', action: r =&gt; this.download(r) &#125;,
+    // only offered on rows it applies to
+    &#123; icon: 'undo', label: 'Cancel', showCondition: r =&gt; r.status !== 'paid',
+      action: r =&gt; this.cancel(r) &#125;,
+  ];
+
+  readonly filterOptions: TilesmithFilterOption[] = [
+    &#123; value: '', label: 'All statuses' &#125;,
+    &#123; value: 'paid', label: 'Paid' &#125;,
+    &#123; value: 'pending', label: 'Pending' &#125;,
+    &#123; value: 'overdue', label: 'Overdue' &#125;,
+  ];
+
+  private query = &#123; search: '', status: '', sort: '', dir: '', page: 0, size: 25 &#125;;
+
+  // Every output funnels back into one reload — the grid holds no data state.
+  onSearch(term: string)          &#123; this.query.search = term; this.query.page = 0; this.reload(); &#125;
+  onFilter(status: string)        &#123; this.query.status = status; this.query.page = 0; this.reload(); &#125;
+  onSort(e: TilesmithSortChangeEvent)  &#123; 
+    this.query = &#123; ...this.query, sort: e.active, dir: e.direction, page: 0 &#125;;
+    this.reload();
+  &#125;
+  onPage(e: TilesmithPageChangeEvent)  &#123; this.query.page = e.pageIndex; this.query.size = e.pageSize; this.reload(); &#125;
+
+  onSelectionChange(selected: Invoice[]) &#123; this.selected.set(selected); &#125;
+
+  private reload() &#123;
+    this.isLoading.set(true);
+    this.api.getInvoices(this.query).subscribe(page =&gt; &#123;
+      this.rows.set(page.items);
+      this.total.set(page.total);   // drives the paginator
+      this.isLoading.set(false);
+    &#125;);
+  &#125;
+&#125;</code></pre>
+    </div>
+
+    <div class="code-example">
+      <h3>Template</h3>
+      <pre><code>&lt;ngx-tilesmith-grid
+  [data]="rows()"
+  [totalItemsCount]="total()"
+  [columns]="columns"
+  [actions]="actions"
+  [filterOptions]="filterOptions"
+  [isLoading]="isLoading()"
+  title="Invoices"
+  [showSearchBar]="true"
+  [showFilter]="true"
+  [showDateRangeFilter]="true"
+  [showSelectionColumn]="true"
+  [showAddButton]="true"
+  [showRefreshButton]="true"
+  [enableColumnResizing]="true"
+  [maxActionButtons]="2"
+  [defaultSortColumn]="'issuedAt'"
+  [defaultSortDirection]="'desc'"
+  [labels]="&#123; searchPlaceholder: 'Search invoices…' &#125;"
+  (searchChange)="onSearch($event)"
+  (filterChange)="onFilter($event)"
+  (sortChange)="onSort($event)"
+  (pageChange)="onPage($event)"
+  (selectionChange)="onSelectionChange($event)"
+  (rowClick)="open($event)"
+  (add)="create()"
+  (refresh)="reload()"&gt;
+&lt;/ngx-tilesmith-grid&gt;</code></pre>
+    </div>
+
+    <h3>Custom column rendering (<code>ngxTilesmithCellDef</code>)</h3>
+    <p>
+      A column's <code>cell()</code> returns a string, so it can only produce text. To render
+      something else in a column — a status badge, a chip, an icon, a link — project an
+      <code>&lt;ng-template ngxTilesmithCellDef="columnDef"&gt;</code> into the grid. The grid renders that
+      template for every row of that column and leaves all other columns untouched. This is what
+      the <code>Status</code> column above uses.
+    </p>
+    <pre><code>&lt;ngx-tilesmith-grid [data]="rows()" [totalItemsCount]="total()" [columns]="columns"&gt;
+  &lt;!-- [ngxTilesmithCellDefFor] is only a type anchor: it makes `row` typed as Invoice --&gt;
+  &lt;ng-template ngxTilesmithCellDef="status" [ngxTilesmithCellDefFor]="rows()" let-row let-value="value"&gt;
+    &lt;ngx-tilesmith-status [fill]="row.status === 'paid' ? 'full' : 'half'"&gt;{{ '{{ value }}' }}&lt;/ngx-tilesmith-status&gt;
+  &lt;/ng-template&gt;
+&lt;/ngx-tilesmith-grid&gt;</code></pre>
+    <p>
+      Import <code>TilesmithCellDefDirective</code> in the calling component alongside
+      <code>TilesmithGridComponent</code>.
+    </p>
+
+    <table class="api-table">
+      <thead>
+        <tr>
+          <th>Template variable</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>[ngxTilesmithCellDefFor]</code> (input, optional)</td>
+          <td><code>T[]</code></td>
+          <td>
+            Type anchor only — bind the same array as <code>data</code> so <code>let-row</code> is
+            typed as your row instead of <code>unknown</code>. No runtime effect.
+          </td>
+        </tr>
+        <tr>
+          <td><code>let-row</code> (<code>$implicit</code>)</td>
+          <td><code>T</code></td>
+          <td>The row object, so any field is available — not just the column's own value</td>
+        </tr>
+        <tr>
+          <td><code>let-value="value"</code></td>
+          <td><code>string</code></td>
+          <td>
+            What the column's <code>cell(row)</code> returns, with
+            <code>emptyValuePlaceholder</code> already applied — use it when the template only
+            wraps that text
+          </td>
+        </tr>
+        <tr>
+          <td><code>let-columnDef="columnDef"</code></td>
+          <td><code>string</code></td>
+          <td>The column being rendered, useful when one template is reused for several columns</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Expandable rows (<code>ngxTilesmithDetailDef</code>)</h3>
+    <p>
+      To show more than a row's columns can hold — a list of lines, a status history — project an
+      <code>&lt;ng-template ngxTilesmithDetailDef&gt;</code>. The grid adds an expand column in front of the
+      data columns and renders the template in a full-width row under each opened row.
+    </p>
+    <pre><code>&lt;ngx-tilesmith-grid [data]="rows()" [totalItemsCount]="total()" [columns]="columns"
+              [detailLabel]="label"&gt;
+  &lt;ng-template ngxTilesmithDetailDef [ngxTilesmithDetailDefFor]="rows()" let-row&gt;
+    &lt;strong&gt;{{ '{{ row.client }}' }}&lt;/strong&gt; — {{ '{{ row.email }}' }}
+  &lt;/ng-template&gt;
+&lt;/ngx-tilesmith-grid&gt;</code></pre>
+    <p>
+      Import <code>TilesmithDetailDefDirective</code> next to <code>TilesmithGridComponent</code>. The
+      template receives the row as <code>let-row</code>; <code>[ngxTilesmithDetailDefFor]</code> is only a
+      type anchor. Opened rows close whenever <code>data</code> is replaced; a click on the expand
+      button never emits <code>rowClick</code>.
+    </p>
+
+    <h3>Notes</h3>
+    <ul>
+      <li>
+        Keyboard: on a focused column header, Shift with an arrow key moves the column and Alt with an arrow key
+        resizes it. The new position or width is read out.
+      </li>
+      <li>
+        Content slot <code>[ngxTilesmithGridFilters]</code>: project an <code>ngx-tilesmith-filter-panel</code> with that
+        attribute and it renders at the end of the filter bar (see the Filter Panel demo).
+      </li>
+      <li>
+        <code>totalItemsCount</code> is the server-side total, not
+        <code>data.length</code>. Get it wrong and the paginator stops at the first page.
+      </li>
+      <li>
+        A search, a filter, dates or a sort put the grid back on its first page, without a <code>pageChange</code>: ask
+        for that page when you handle them.
+      </li>
+      <li>
+        <code>searchChange</code> is debounced by the component, so you can call your API straight
+        from the handler.
+      </li>
+      <li>
+        The filter dropdown is an <code>ngx-tilesmith-select-lookup</code> — so it gets that component's
+        in-panel search for free. <code>showFilterSearch</code> turns it on
+        (default <code>true</code>), and
+        <code>labels.filterSearchPlaceholder</code> / <code>labels.filterNoResultsText</code> supply
+        its strings.
+      </li>
+      <li>
+        Column widths and order survive resizing and reordering.
+        <code>columnsAreCustomized()</code> reports whether the user has changed anything, and
+        <code>resetColumns()</code> puts it back.
+      </li>
+      <li>
+        A column with an <code>ngxTilesmithCellDef</code> template still needs its <code>cell()</code>
+        function: sorting and the <code>value</code> template variable read it.
+      </li>
+      <li>
+        Loading shows as a thin progress bar at the top of the table, not an overlay — the rows
+        stay readable and scrollable while a refresh runs.
+      </li>
+      <li>
+        The page being shown is <code>pageIndex()</code>, zero-based;
+        <code>resetPaginator()</code> goes back to the first one. The rows are
+        <code>rows()</code>, the current sort <code>currentSort()</code>.
+      </li>
+      <li>
+        The texts of the bar under the table are in <code>labels</code> too:
+        <code>itemsPerPageLabel</code>, <code>rangeLabel</code>
+        (<code>&#123;start&#125; – &#123;end&#125; of &#123;total&#125;</code>), <code>firstPageLabel</code>,
+        <code>previousPageLabel</code>, <code>nextPageLabel</code>, <code>lastPageLabel</code>, and
+        <code>dateRangeLabels</code> for the calendar.
+      </li>
+      <li>
+        Theming: <code>--ngx-tilesmith-grid-bg</code>, <code>-text</code>, <code>-header-bg</code>,
+        <code>-header-text</code>, <code>-hover-bg</code>, <code>-active-bg</code> (selected rows),
+        <code>-radius</code> and <code>-field-height</code>.
+      </li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,111 @@
+<section id="filter-panel-demo" class="demo-section">
+  <div class="section-header">
+    <h1>Filter Panel</h1>
+    <p class="section-description">
+      One "Filters" button, a panel to pick which filters show and their values, and a chip per
+      active value. The panel edits a copy: Cancel leaves the active filters alone, Apply hands the
+      copy to the page. It knows nothing about data or API — the page declares its filters.
+    </p>
+  </div>
+
+  <div class="demo-card">
+    <h2>Live Demo</h2>
+    <p class="demo-card-description">
+      Pick a client, then an order of that client, then switch the client: the incompatible order is
+      cleared by the <code>onChange</code> hook. Only Client and Order show by default.
+    </p>
+
+    <ngx-tilesmith-grid [columns]="columns" [data]="rows()" [totalItemsCount]="rows().length" [showSearchBar]="false">
+      <ngx-tilesmith-filter-panel ngxTilesmithGridFilters [values]="active()" (applied)="active.set($event)">
+        <ngx-tilesmith-filter-def key="client" label="Client" [main]="true" [options]="clients" [onChange]="clearIncompatibleOrder" />
+        <ngx-tilesmith-filter-def key="order" label="Order" [main]="true" [options]="orders" />
+        <ngx-tilesmith-filter-def key="status" label="Status" [options]="statuses" />
+      </ngx-tilesmith-filter-panel>
+    </ngx-tilesmith-grid>
+  </div>
+
+  <div class="api-reference-section">
+    <h2>API reference</h2>
+    <p>
+      Import <code>TilesmithFilterPanelComponent</code> and <code>TilesmithFilterDefDirective</code> from
+      <code>ngx-tilesmith</code>. Place the panel in <code>ngx-tilesmith-grid</code> with the
+      <code>ngxTilesmithGridFilters</code> attribute.
+    </p>
+
+    <h3>ngx-tilesmith-filter-panel</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr><th>Input / Output</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>values</code></td>
+            <td><code>TilesmithFilterValues</code></td>
+            <td>required</td>
+            <td>Active filters, per key. The page owns them.</td>
+          </tr>
+          <tr>
+            <td><code>labels</code></td>
+            <td><code>Partial&lt;TilesmithFilterPanelLabels&gt;</code></td>
+            <td>English</td>
+            <td>Texts of the button, panel, fields and chips. Translate them in the page.</td>
+          </tr>
+          <tr>
+            <td><code>applied</code></td>
+            <td><code>TilesmithFilterValues</code></td>
+            <td>—</td>
+            <td>Emitted on Apply and when a chip is removed.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>ngx-tilesmith-filter-def (or ng-template[ngxTilesmithFilterDef])</h3>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr><th>Input</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>key</code></td><td><code>string</code></td><td>required</td><td>Key in <code>values</code>.</td></tr>
+          <tr><td><code>label</code></td><td><code>string</code></td><td>required</td><td>Field label.</td></tr>
+          <tr><td><code>main</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Shown by default (2 or 3 per page).</td></tr>
+          <tr><td><code>options</code></td><td><code>TilesmithFilterChoice[]</code></td><td><code>[]</code></td><td>Choices of the multi-select; also the chips' labels.</td></tr>
+          <tr>
+            <td><code>onChange</code></td>
+            <td><code>(change) =&gt; Partial&lt;TilesmithFilterValues&gt; | void</code></td>
+            <td>—</td>
+            <td>Dependency hook, run when this field changes in the draft. The returned patch is merged into the draft.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Types</h3>
+    <ul>
+      <li><code>TilesmithFilterValues</code> = <code>Record&lt;string, (string | number)[]&gt;</code>; an empty list means no constraint.</li>
+      <li><code>TilesmithFilterChoice</code> = <code>{{ '{' }} id: string | number; name: string {{ '}' }}</code>.</li>
+      <li>
+        <code>TilesmithFilterChange</code> = <code>{{ '{' }} key; value; values {{ '}' }}</code>. <code>values</code> is the draft when a
+        field changes and the active values when a chip is removed; it always holds every declared key.
+      </li>
+      <li><code>TilesmithFilterFieldContext</code> = <code>{{ '{' }} $implicit: (string | number)[]; setValue(value) {{ '}' }}</code>.</li>
+    </ul>
+
+    <h3>Notes</h3>
+    <ul>
+      <li>As an <code>&lt;ng-template ngxTilesmithFilterDef&gt;</code>, its content always replaces the multi-select. Context: <code>$implicit</code> (the value, <code>(string | number)[]</code>) and <code>setValue(value)</code>: <code>let-value let-setValue="setValue"</code>.</li>
+      <li>Removing a chip also runs the filter's <code>onChange</code> hook, on the active values.</li>
+      <li>
+        <code>labels</code> keys: <code>filters</code>, <code>advancedFilters</code>, <code>displayedFilters</code>,
+        <code>apply</code>, <code>cancel</code>, <code>reset</code>, <code>remove</code>, <code>clear</code>,
+        <code>search</code>, <code>noResults</code> (English by default). The multi-select's "Select all" / "Clear all" are not translatable yet.
+      </li>
+      <li>A filter that already has a value stays shown when the panel opens.</li>
+      <li>The panel is modal. A click outside it, or Escape, closes it; with changes pending it stays open and says so.</li>
+      <li>Reset clears the draft and goes back to the main filters; it emits nothing until Apply.</li>
+      <li>The shown filters are not remembered: every mount starts on the main ones.</li>
+    </ul>
+  </div>
+</section>
