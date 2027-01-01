@@ -2,6 +2,8 @@
 
 A comprehensive Angular component library built with modern design principles, accessibility, and developer experience in mind.
 
+[See the demo](https://marinos33.github.io/ngx-tilesmith/)
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.webp" />
   <img src="docs/images/home-light.webp" alt="Home page of the demo: the band of tiles, the sidebar and an order form next to its grid" />
@@ -236,6 +238,10 @@ npm run test:ci   # single headless run
 ```
 
 End-to-end tests: see [docs/e2e-testing.md](docs/e2e-testing.md).
+
+## Releasing
+
+See [docs/releasing.md](docs/releasing.md).
 
 ## Peer Dependencies
 

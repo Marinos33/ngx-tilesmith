@@ -1,6 +1,6 @@
 # Tilesmith
 
-An Angular component library with a geometric look of its own, built on `@angular/cdk` and `@angular/aria`, without Angular Material. This page documents the grid and the breadcrumb; the demo app documents every component.
+An Angular component library with a geometric look of its own, built on `@angular/cdk` and `@angular/aria`, without Angular Material. This page documents the grid and the breadcrumb; the [demo](https://marinos33.github.io/ngx-tilesmith/) documents every component.
 
 ## Features
 

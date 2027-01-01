@@ -1,6 +1,6 @@
 {
   "name": "ngx-tilesmith-demo",
-  "version": "22.2.1",
+  "version": "22.3.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve demo",
