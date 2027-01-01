@@ -1,7 +1,7 @@
 {
   "name": "ngx-tilesmith",
   "version": "22.3.0",
-  "description": "A reusable Angular UI component library",
+  "description": "Accessible Angular UI component library: data grid, sidebar, form fields, dialogs and themes. Built with signals, without Angular Material.",
   "author": "Marinos33",
   "license": "MIT",
   "repository": {
@@ -13,9 +13,19 @@
   "bugs": "https://github.com/Marinos33/ngx-tilesmith/issues",
   "keywords": [
     "angular",
-    "components",
+    "angular-components",
+    "component-library",
+    "ui-components",
     "ui",
-    "library"
+    "data-grid",
+    "datatable",
+    "sidebar",
+    "design-system",
+    "signals",
+    "accessibility",
+    "a11y",
+    "theming",
+    "dark-mode"
   ],
   "peerDependencies": {
     "@angular/aria": "^22.1.4",

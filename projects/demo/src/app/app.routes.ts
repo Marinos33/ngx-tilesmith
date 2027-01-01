@@ -5,7 +5,7 @@ export const routes: Routes = [
     {
         path: '',
         pathMatch: 'full',
-        title: 'Tilesmith',
+        title: 'Tilesmith, an Angular UI component library',
         loadComponent: () => import('./pages/home.component').then(m => m.HomeComponent),
     },
     ...DEMO_ROUTES,
