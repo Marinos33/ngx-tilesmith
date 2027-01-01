@@ -1,5 +1,7 @@
 # Tilesmith
 
+[![npm](https://img.shields.io/npm/v/ngx-tilesmith)](https://www.npmjs.com/package/ngx-tilesmith)
+
 A comprehensive Angular component library built with modern design principles, accessibility, and developer experience in mind.
 
 [See the demo](https://marinos33.github.io/ngx-tilesmith/)
