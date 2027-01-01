@@ -1,6 +1,6 @@
 {
   "name": "ngx-tilesmith",
-  "version": "22.2.1",
+  "version": "22.3.0",
   "description": "A reusable Angular UI component library",
   "author": "Marinos33",
   "license": "MIT",
@@ -9,6 +9,8 @@
     "url": "git+https://github.com/Marinos33/ngx-tilesmith.git",
     "directory": "projects/ngx-tilesmith"
   },
+  "homepage": "https://marinos33.github.io/ngx-tilesmith/",
+  "bugs": "https://github.com/Marinos33/ngx-tilesmith/issues",
   "keywords": [
     "angular",
     "components",
